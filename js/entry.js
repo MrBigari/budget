@@ -1,9 +1,9 @@
 // Aggiungere o modificare un movimento: prima la categoria, poi l'importo.
-import { $, esc, eur, parse, toInput, today, monthOf, nextDue, nearDate, longDate, MIN_DATE, MAX_DATE } from './util.js?v=2';
-import { icon, catIcon } from './icons.js?v=2';
-import { app, toDb, ofKind, macro, shortName, catName, visible, accName } from './data.js?v=2';
-import { favourites, accountFor, one, roleOf } from './calc.js?v=2';
-import { save, select, toggle, patch } from './ui.js?v=2';
+import { $, esc, eur, parse, toInput, today, monthOf, nextDue, nearDate, longDate, MIN_DATE, MAX_DATE } from './util.js?v=3';
+import { icon, catIcon } from './icons.js?v=3';
+import { app, toDb, ofKind, macro, shortName, catName, visible, accName } from './data.js?v=3';
+import { favourites, accountFor, one, roleOf } from './calc.js?v=3';
+import { save, select, toggle, patch } from './ui.js?v=3';
 
 let e = null;                 // il movimento che si sta scrivendo
 let afterRule = () => {};     // dopo una nuova spesa fissa si rileggono i dati: potrebbero esserci scadenze già passate

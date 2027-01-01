@@ -1,8 +1,8 @@
 // Pezzi di interfaccia usati da più schermate: avvisi, finestre, righe, salvataggio con "Annulla".
-import { $, esc, eur, signed, toInput, parse, BAD_AMOUNT, nearDate, monthName, yearOf } from './util.js?v=2';
-import { icon, catIcon, COLORS } from './icons.js?v=2';
-import { app, write, accName, shortName } from './data.js?v=2';
-import { mine, done, accLabel, newestFirst, firstMonth, lastMonth } from './calc.js?v=2';
+import { $, esc, eur, signed, toInput, parse, BAD_AMOUNT, nearDate, monthName, yearOf } from './util.js?v=3';
+import { icon, catIcon, COLORS } from './icons.js?v=3';
+import { app, write, accName, shortName } from './data.js?v=3';
+import { mine, done, accLabel, newestFirst, firstMonth, lastMonth } from './calc.js?v=3';
 
 // ----- Ridisegno: app.js registra qui la funzione che aggiorna la schermata aperta -----
 let draw = () => {};

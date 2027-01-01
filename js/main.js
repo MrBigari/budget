@@ -1,18 +1,18 @@
 // Avvio: accesso, passaggio tra le schermate, tocchi.
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=2';
-import { $, esc, eur, signed, thisMonth, longDate, lower } from './util.js?v=2';
-import { icon } from './icons.js?v=2';
-import { app, connect, fetchAll, toDb, accName, shortName } from './data.js?v=2';
-import { onDraw, patch, refocus, sheet, closeSheet, save, toast, PRIMARY } from './ui.js?v=2';
-import { home, setHomeView } from './home.js?v=2';
-import { moves, wireMoves, filterBy } from './moves.js?v=2';
-import { accounts, toggleGroup, openAccount, openRefund, openTrips } from './accounts.js?v=2';
-import { analysis, setMode, pickMonth, moveBy, monthForCat } from './analysis.js?v=2';
-import { settings, settingsClick, switchRule, openGoal, openQuota } from './settings.js?v=2';
-import { setup, submitSetup, onSetup } from './setup.js?v=2';
-import { openEntry, entryClick, entryInput, entryChange, entrySubmit, entryClosed, entryOpen, onNewRule } from './entry.js?v=2';
-import { openClosing, closingClick, closingInput, closingSubmit, closingClosed, closingOpen } from './closing.js?v=2';
-import { toClose } from './calc.js?v=2';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=3';
+import { $, esc, eur, signed, thisMonth, longDate, lower } from './util.js?v=3';
+import { icon } from './icons.js?v=3';
+import { app, connect, fetchAll, toDb, accName, shortName } from './data.js?v=3';
+import { onDraw, patch, refocus, sheet, closeSheet, save, toast, PRIMARY } from './ui.js?v=3';
+import { home, setHomeView } from './home.js?v=3';
+import { moves, wireMoves, filterBy } from './moves.js?v=3';
+import { accounts, toggleGroup, openAccount, openRefund, openTrips } from './accounts.js?v=3';
+import { analysis, setMode, pickMonth, moveBy, monthForCat } from './analysis.js?v=3';
+import { settings, settingsClick, switchRule, openGoal, openQuota } from './settings.js?v=3';
+import { setup, submitSetup, onSetup } from './setup.js?v=3';
+import { openEntry, entryClick, entryInput, entryChange, entrySubmit, entryClosed, entryOpen, onNewRule } from './entry.js?v=3';
+import { openClosing, closingClick, closingInput, closingSubmit, closingClosed, closingOpen } from './closing.js?v=3';
+import { toClose } from './calc.js?v=3';
 
 const SCREENS = { home, moves, accounts, analysis, settings, setup };
 let screen = 'home';
