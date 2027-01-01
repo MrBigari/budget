@@ -1,6 +1,6 @@
 // Calcoli. Nessuna grafica qui dentro: solo numeri, in centesimi.
-import { app, accName, catName, macro, ofKind } from './data.js?v=1';
-import { today, monthOf, thisMonth, ym, firstOf, endOf, daysIn, sum } from './util.js?v=1';
+import { app, accName, catName, macro, ofKind } from './data.js?v=2';
+import { today, monthOf, thisMonth, ym, firstOf, endOf, daysIn, sum } from './util.js?v=2';
 
 const moves = () => app.S.moves;
 

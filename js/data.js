@@ -1,6 +1,6 @@
 // Dati: copia locale delle tabelle di Supabase, sempre allineata al database.
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1';
-import { today } from './util.js?v=1';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=2';
+import { today } from './util.js?v=2';
 
 /** Stato dell'app. rows = tabelle così come sono nel database, S = gli stessi dati pronti per i calcoli */
 export const app = { db: null, uid: null, rows: null, S: null, month: 0, busy: false };

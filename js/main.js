@@ -1,18 +1,18 @@
 // Avvio: accesso, passaggio tra le schermate, tocchi.
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=1';
-import { $, esc, eur, signed, thisMonth, longDate, lower } from './util.js?v=1';
-import { icon } from './icons.js?v=1';
-import { app, connect, fetchAll, toDb, accName, shortName } from './data.js?v=1';
-import { onDraw, sheet, closeSheet, save, toast, PRIMARY } from './ui.js?v=1';
-import { home, setHomeView } from './home.js?v=1';
-import { moves, wireMoves, filterBy } from './moves.js?v=1';
-import { accounts, toggleGroup, openAccount, openRefund, openTrips } from './accounts.js?v=1';
-import { analysis, setMode, pickMonth, moveBy, monthForCat } from './analysis.js?v=1';
-import { settings, settingsClick, switchRule, openGoal, openQuota } from './settings.js?v=1';
-import { setup, submitSetup, onSetup } from './setup.js?v=1';
-import { openEntry, entryClick, entryInput, entryChange, entrySubmit, entryClosed, entryOpen, onNewRule } from './entry.js?v=1';
-import { openClosing, closingClick, closingInput, closingSubmit, closingClosed, closingOpen } from './closing.js?v=1';
-import { toClose } from './calc.js?v=1';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=2';
+import { $, esc, eur, signed, thisMonth, longDate, lower } from './util.js?v=2';
+import { icon } from './icons.js?v=2';
+import { app, connect, fetchAll, toDb, accName, shortName } from './data.js?v=2';
+import { onDraw, patch, refocus, sheet, closeSheet, save, toast, PRIMARY } from './ui.js?v=2';
+import { home, setHomeView } from './home.js?v=2';
+import { moves, wireMoves, filterBy } from './moves.js?v=2';
+import { accounts, toggleGroup, openAccount, openRefund, openTrips } from './accounts.js?v=2';
+import { analysis, setMode, pickMonth, moveBy, monthForCat } from './analysis.js?v=2';
+import { settings, settingsClick, switchRule, openGoal, openQuota } from './settings.js?v=2';
+import { setup, submitSetup, onSetup } from './setup.js?v=2';
+import { openEntry, entryClick, entryInput, entryChange, entrySubmit, entryClosed, entryOpen, onNewRule } from './entry.js?v=2';
+import { openClosing, closingClick, closingInput, closingSubmit, closingClosed, closingOpen } from './closing.js?v=2';
+import { toClose } from './calc.js?v=2';
 
 const SCREENS = { home, moves, accounts, analysis, settings, setup };
 let screen = 'home';
@@ -58,19 +58,19 @@ document.addEventListener('click', e => {
   else if (d.go) go(d.go);
   else if (d.do) DO[d.do]();
   else if (d.edit) openMovement(d.edit);
-  else if (d.home) { setHomeView(d.home); draw(); document.querySelector(`[data-home="${d.home}"]`)?.focus(); }
-  else if (d.group) { toggleGroup(d.group); draw(); document.querySelector(`[data-group="${d.group}"]`)?.focus(); }
+  else if (d.home) { setHomeView(d.home); draw(); refocus(`[data-home="${d.home}"]`); }
+  else if (d.group) { toggleGroup(d.group); draw(); refocus(`[data-group="${d.group}"]`); }
   else if (d.acc) openAccount(d.acc);
-  else if (d.mode) { setMode(d.mode); draw(); document.querySelector(`[data-mode="${d.mode}"]`)?.focus(); }
-  else if (d.step) { moveBy(+d.step); draw(); document.querySelector(`[data-step="${d.step}"]`)?.focus(); }
-  else if (d.pick) { pickMonth(+d.pick); draw(); document.querySelector(`[data-pick="${d.pick}"]`)?.focus(); }
+  else if (d.mode) { setMode(d.mode); draw(); refocus(`[data-mode="${d.mode}"]`); }
+  else if (d.step) { moveBy(+d.step); draw(); refocus(`[data-step="${d.step}"]`); }
+  else if (d.pick) { pickMonth(+d.pick); draw(); refocus(`[data-pick="${d.pick}"]`); }
   else if (d.monthGo) { app.month = +d.monthGo; setMode('month'); go('analysis'); }
   else if (d.cat) showCategory(d.cat);
   else settingsClick(b);
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if ('month' in t.dataset) { app.month = +t.value; draw(); $(t.id)?.focus(); }
+  if ('month' in t.dataset) { app.month = +t.value; patch($('view'), SCREENS[screen](), t.id); if (screen === 'moves') wireMoves(); }
   else if (t.dataset.ruleOn) switchRule(t);
   else if (t.closest('#full')) entryChange(t);
 });

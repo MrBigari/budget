@@ -1,8 +1,8 @@
 // Saldi di partenza: la prima volta, e quando vanno corretti.
-import { $, esc, parse, toInput, MIN_DATE, MAX_DATE, monthOf, firstOf, BAD_AMOUNT } from './util.js?v=1';
-import { app, strip, ofKind } from './data.js?v=1';
-import { withRole, names } from './calc.js?v=1';
-import { save, field } from './ui.js?v=1';
+import { $, esc, parse, toInput, MIN_DATE, MAX_DATE, monthOf, firstOf, BAD_AMOUNT } from './util.js?v=2';
+import { app, strip, ofKind } from './data.js?v=2';
+import { withRole, names } from './calc.js?v=2';
+import { save, field } from './ui.js?v=2';
 
 let show = () => {};
 export const onSetup = f => (show = f);

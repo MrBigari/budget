@@ -1,12 +1,12 @@
 // Impostazioni: regole, spese fisse, categorie, conti.
-import { $, esc, eur, eur0, parse, thisMonth, firstOf, monthOf, monthName, lower, yearOf, longDate, nextDue, today, BAD_AMOUNT } from './util.js?v=1';
-import { icon, catIcon } from './icons.js?v=1';
-import { app, write, strip, FIXED, catName, accName } from './data.js?v=1';
-import { limit, tripQuota, withRole, names, closingOf, ruleLabel } from './calc.js?v=1';
-import { sheet, closeSheet, save, quick, redraw, toast, askAmount, field, moneyField, selectField, toggle, PRIMARY, sheetError } from './ui.js?v=1';
-import { openSetup } from './setup.js?v=1';
-import { exportExcel } from './excel.js?v=1';
-import { openLastClosing } from './closing.js?v=1';
+import { $, esc, eur, eur0, parse, thisMonth, firstOf, monthOf, monthName, lower, yearOf, longDate, nextDue, today, BAD_AMOUNT } from './util.js?v=2';
+import { icon, catIcon } from './icons.js?v=2';
+import { app, write, strip, FIXED, catName, accName } from './data.js?v=2';
+import { limit, tripQuota, withRole, names, closingOf, ruleLabel } from './calc.js?v=2';
+import { sheet, closeSheet, save, quick, redraw, toast, askAmount, field, moneyField, selectField, toggle, PRIMARY, sheetError } from './ui.js?v=2';
+import { openSetup } from './setup.js?v=2';
+import { exportExcel } from './excel.js?v=2';
+import { openLastClosing } from './closing.js?v=2';
 
 const item = (id, name, value = '') => `<button type="button" class="setting" data-set="${id}"><span>${name}</span><small>${value}</small>${icon('right', 18, 2.2)}</button>`;
 export const settings = () => {

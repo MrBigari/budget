@@ -1,13 +1,38 @@
 // Pezzi di interfaccia usati da più schermate: avvisi, finestre, righe, salvataggio con "Annulla".
-import { $, esc, eur, signed, toInput, parse, BAD_AMOUNT, nearDate, monthName, yearOf } from './util.js?v=1';
-import { icon, catIcon, COLORS } from './icons.js?v=1';
-import { app, write, accName, shortName } from './data.js?v=1';
-import { mine, done, accLabel, newestFirst, firstMonth, lastMonth } from './calc.js?v=1';
+import { $, esc, eur, signed, toInput, parse, BAD_AMOUNT, nearDate, monthName, yearOf } from './util.js?v=2';
+import { icon, catIcon, COLORS } from './icons.js?v=2';
+import { app, write, accName, shortName } from './data.js?v=2';
+import { mine, done, accLabel, newestFirst, firstMonth, lastMonth } from './calc.js?v=2';
 
 // ----- Ridisegno: app.js registra qui la funzione che aggiorna la schermata aperta -----
 let draw = () => {};
 export const onDraw = f => (draw = f);
 export const redraw = () => draw();
+
+// ----- Ridisegnare senza disturbare chi sta toccando -----
+let keyboard = false;
+const mode = on => { keyboard = on; document.documentElement.classList.toggle('keys', on); };
+addEventListener('keydown', e => { if (['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', ' '].includes(e.key)) mode(true); }, true);
+addEventListener('pointerdown', () => mode(false), true);
+/** Dopo un ridisegno rimette il fuoco, ma solo a chi usa la tastiera: su iPhone riaprirebbe i menu */
+export const refocus = selector => { if (keyboard) document.querySelector(selector)?.focus(); };
+/**
+ * Ridisegna un contenitore lasciando al suo posto la riga con il comando appena usato.
+ * Se quel menu venisse sostituito mentre si chiude, iOS lo riaprirebbe o mostrerebbe un riquadro nero.
+ */
+export const patch = (box, html, id) => {
+  const next = document.createElement('div'), rowOf = root => [...root.children].find(x => x.querySelector(`#${id}`));
+  next.innerHTML = html;
+  const kept = rowOf(box), slot = rowOf(next);
+  if (!kept || !slot) { box.replaceChildren(...next.childNodes); return; }
+  const fresh = slot.querySelectorAll('[data-text]');
+  kept.querySelectorAll('[data-text]').forEach((x, i) => { if (fresh[i]) x.textContent = fresh[i].textContent; });
+  const all = [...next.childNodes], at = all.indexOf(slot);
+  while (kept.previousSibling) kept.previousSibling.remove();
+  while (kept.nextSibling) kept.nextSibling.remove();
+  kept.before(...all.slice(0, at));
+  kept.after(...all.slice(at + 1));
+};
 
 // ----- Avviso in basso, con "Annulla" -----
 let timer, undo = null;
@@ -72,7 +97,7 @@ export const askAmount = (title, intro, label, cents, onSave) => sheet(title, `$
 export const monthPicker = id => {
   const list = [];
   for (let k = Math.max(lastMonth(), app.month); k >= Math.min(firstMonth(), app.month); k--) list.push(`<option value="${k}" ${k === app.month ? 'selected' : ''}>${monthName(k)} ${yearOf(k)}</option>`);
-  return `<label class="month"><span>${monthName(app.month)}${yearOf(app.month) === new Date().getFullYear() ? '' : ` ${yearOf(app.month)}`}</span>${icon('down', 16, 2.5)}<select id="${id}" data-month aria-label="Scegli il mese">${list.join('')}</select></label>`;
+  return `<label class="month"><span data-text>${monthName(app.month)}${yearOf(app.month) === new Date().getFullYear() ? '' : ` ${yearOf(app.month)}`}</span>${icon('down', 16, 2.5)}<select id="${id}" data-month aria-label="Scegli il mese">${list.join('')}</select></label>`;
 };
 
 // ----- Righe dei movimenti -----

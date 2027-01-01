@@ -1,9 +1,9 @@
 // Aggiungere o modificare un movimento: prima la categoria, poi l'importo.
-import { $, esc, eur, parse, toInput, today, monthOf, nextDue, nearDate, longDate, MIN_DATE, MAX_DATE } from './util.js?v=1';
-import { icon, catIcon } from './icons.js?v=1';
-import { app, toDb, ofKind, macro, shortName, catName, visible, accName } from './data.js?v=1';
-import { favourites, accountFor, one, roleOf } from './calc.js?v=1';
-import { save, select, toggle } from './ui.js?v=1';
+import { $, esc, eur, parse, toInput, today, monthOf, nextDue, nearDate, longDate, MIN_DATE, MAX_DATE } from './util.js?v=2';
+import { icon, catIcon } from './icons.js?v=2';
+import { app, toDb, ofKind, macro, shortName, catName, visible, accName } from './data.js?v=2';
+import { favourites, accountFor, one, roleOf } from './calc.js?v=2';
+import { save, select, toggle, patch } from './ui.js?v=2';
 
 let e = null;                 // il movimento che si sta scrivendo
 let afterRule = () => {};     // dopo una nuova spesa fissa si rileggono i dati: potrebbero esserci scadenze già passate
@@ -45,7 +45,7 @@ const details = () => {
   const kind = canKind ? e.kind : 'n', rows = [];
   if (!lei) rows.push(line({ out: inv ? 'Da' : 'Pagato con', in: 'Su', tr: 'Da' }[e.type], accounts('e-acc', from, e.acc), 'e-acc'));
   if (inv || e.type === 'tr') rows.push(line('A', accounts('e-to', visible(inv ? S.accounts.filter(a => a.id !== 'storico') : conti, e.to), e.to), 'e-to'));
-  rows.push(line('Quando', `<span class="value date"><span>${nearDate(e.day)}</span>${icon('down', 15, 2.4)}<input type="date" id="e-day" value="${e.day}" min="${MIN_DATE}" max="${MAX_DATE}"></span>`, 'e-day'));
+  rows.push(line('Quando', `<span class="value date"><span data-text>${nearDate(e.day)}</span>${icon('down', 15, 2.4)}<input type="date" id="e-day" value="${e.day}" min="${MIN_DATE}" max="${MAX_DATE}"></span>`, 'e-day'));
   if (out && e.cat === 'viaggi') rows.push(line('Viaggio', `<input class="inline" id="e-trip" maxlength="80" list="e-trips" autocomplete="off" placeholder="Per esempio Lisbona" value="${esc(e.trip)}"><datalist id="e-trips">${[...new Set(S.moves.map(x => x.trip).filter(Boolean))].map(t => `<option value="${esc(t)}">`).join('')}</datalist>`, 'e-trip'));
   if (out) rows.push(toggle('e-shared', 'Spesa in due', e.shared));
   if (out && e.shared) rows.push(`<div class="extra"><div class="segments" role="group" aria-label="Chi ha pagato"><button type="button" data-by="me" aria-pressed="${e.by === 'me'}">Ho pagato io</button><button type="button" data-by="lei" aria-pressed="${e.by === 'lei'}">Ha pagato lei</button></div><label class="label" for="e-pct">La mia parte: <span id="e-pct-text">${e.pct}%, ${eur(part)}</span></label><input type="range" id="e-pct" min="0" max="100" step="5" value="${e.pct}"></div>`);
@@ -76,7 +76,7 @@ const draw = () => {
   fit();
   if (e.step === 2 && byKeyboard() && !e.was) $('amount').focus();
 };
-const redrawDetails = focus => { $('details').innerHTML = details(); if (focus) $(focus)?.focus(); };
+const redrawDetails = id => { if (id) patch($('details'), details(), id); else $('details').innerHTML = details(); };
 /** Il campo è largo quanto la cifra, così il simbolo dell'euro le sta accanto */
 const fit = () => {
   const a = $('amount');

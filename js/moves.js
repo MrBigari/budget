@@ -1,9 +1,9 @@
 // Movimenti del mese, con ricerca e filtri.
-import { $, esc, eur, weekday } from './util.js?v=1';
-import { icon } from './icons.js?v=1';
-import { app, MACROS, catName } from './data.js?v=1';
-import { mine, isMonth, newestFirst } from './calc.js?v=1';
-import { monthPicker, moveRow } from './ui.js?v=1';
+import { $, esc, eur, weekday } from './util.js?v=2';
+import { icon } from './icons.js?v=2';
+import { app, MACROS, catName } from './data.js?v=2';
+import { mine, isMonth, newestFirst } from './calc.js?v=2';
+import { monthPicker, moveRow } from './ui.js?v=2';
 
 const filter = { text: '', acc: '', cat: '' };
 /** Apre i movimenti già filtrati su una categoria */
