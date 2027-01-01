@@ -1,9 +1,9 @@
 // Conti: totale, obiettivo casa e gruppi a scomparsa.
-import { $, esc, eur, eur0, parse, signed, today, lower, thisMonth, yearOf, BASE_YEAR, longDate, BAD_AMOUNT } from './util.js?v=3';
-import { icon, COLORS } from './icons.js?v=3';
-import { app, toDb, strip, ofKind, accName } from './data.js?v=3';
-import { balance, credit, wealth, withRole, roleBalance, daily, trips, tripsDue, tripQuota, done, mine, live, names, one } from './calc.js?v=3';
-import { sheet, save, toast, field, moneyField, PRIMARY, selectField, recentRows, bar } from './ui.js?v=3';
+import { $, esc, eur, eur0, parse, signed, today, lower, thisMonth, yearOf, BASE_YEAR, longDate, BAD_AMOUNT } from './util.js?v=4';
+import { icon, COLORS } from './icons.js?v=4';
+import { app, toDb, strip, ofKind, accName } from './data.js?v=4';
+import { balance, credit, wealth, withRole, roleBalance, daily, trips, tripsDue, tripQuota, done, mine, live, names, one } from './calc.js?v=4';
+import { sheet, closeSheet, sheetError, save, toast, field, moneyField, PRIMARY, selectField, recentRows, bar } from './ui.js?v=4';
 
 let open = 'spend';
 export const toggleGroup = id => (open = open === id ? '' : id);
@@ -50,22 +50,32 @@ export const accounts = () => {
 };
 
 // ----- Un conto: saldo vero e ultimi movimenti -----
+// Una differenza può essere un errore di conto (cambia solo il saldo) oppure soldi spesi o ricevuti e mai segnati: decide chi usa l'app
 export const openAccount = id => {
-  const S = app.S, holding = S.acc[id].kind === 'inv', now = balance(id), before = today() <= S.from;
-  const rows = S.moves.filter(m => done(m) && (m.acc === id || m.to === id));
+  const S = app.S, holding = S.acc[id].kind === 'inv', now = balance(id), before = today() <= S.from, mid = crypto.randomUUID();
+  const rows = S.moves.filter(m => done(m) && (m.acc === id || m.to === id)), hint = 'Scrivi la cifra vera e vedi la differenza.';
   const ask = holding ? 'Quanto vale oggi?' : id === 'cash' ? 'Quanto hai davvero in tasca?' : 'Quanto vedi nell\'app della banca?';
-  sheet(accName(id), `<p>${holding ? 'Ultimo valore registrato' : 'Secondo l\'app ci sono'}<b class="huge">${eur(now)}</b></p>${field('real', ask, '', 'inputmode="text"')}<p id="difference" class="note" aria-live="polite">Scrivi la cifra vera e vedi la differenza.</p>${PRIMARY(before ? 'Correggi il saldo di partenza' : holding ? 'Aggiorna il valore' : 'Allinea il saldo')}${rows.length ? `<div><h3>Ultimi movimenti</h3>${recentRows(rows, 6)}</div>` : ''}`, async () => {
-    const real = parse($('real').value), diff = real - now, mid = crypto.randomUUID();
+  const read = () => { const real = parse($('real').value); return { real, diff: real - now }; };
+  const add = (text, m) => save(text, [['put', 'movements', [toDb({ id: mid, day: today(), acc: id, ...m })]]], [['del', 'movements', { id: mid }]]);
+  const correct = () => {
+    const { real, diff } = read();
     if (isNaN(real)) return BAD_AMOUNT;
     if (!diff) { toast('Il saldo torna, niente da registrare'); return ''; }
     if (before) { const put = cents => [['put', 'accounts', [{ ...strip(S.acc[id]), opening_cents: cents }]]]; return save('Saldo di partenza corretto', put(real), put(+S.acc[id].opening_cents)); }
-    const m = holding ? { type: 'val', amount: diff } : diff < 0 ? { type: 'out', amount: -diff, cat: 'nt', note: 'Differenza di saldo' } : { type: 'in', amount: diff, cat: 'altre', note: 'Differenza di saldo' };
-    return save(holding ? 'Valore aggiornato' : diff < 0 ? `Registrati ${eur(-diff)} come non tracciati` : `Registrati ${eur(diff)} in altre entrate`, [['put', 'movements', [toDb({ id: mid, day: today(), acc: id, ...m })]]], [['del', 'movements', { id: mid }]]);
-  });
+    return add(holding ? 'Valore aggiornato' : 'Saldo corretto', { type: 'val', amount: diff });
+  };
+  const count = () => {
+    const { diff } = read();
+    return diff < 0 ? add(`Segnati ${eur(-diff)} tra le spese non tracciate`, { type: 'out', amount: -diff, cat: 'nt', note: 'Differenza di saldo' }) : add(`Segnati ${eur(diff)} in altre entrate`, { type: 'in', amount: diff, cat: 'altre', note: 'Differenza di saldo' });
+  };
+  sheet(accName(id), `<p>${holding ? 'Ultimo valore registrato' : 'Secondo l\'app ci sono'}<b class="huge">${eur(now)}</b></p>${field('real', ask, '', 'inputmode="text"')}<p id="difference" class="note" aria-live="polite">${hint}</p>${PRIMARY(holding ? 'Aggiorna il valore' : 'Correggi il saldo')}${holding || before ? '' : '<button type="button" id="count" hidden></button>'}${rows.length ? `<div><h3>Ultimi movimenti</h3>${recentRows(rows, 6)}</div>` : ''}`, correct);
+  if ($('count')) $('count').onclick = async () => { $('count').disabled = true; const error = await count(); if (error) { $('count').disabled = false; sheetError(error); } else closeSheet(); };
   $('real').oninput = () => {
-    const d = parse($('real').value) - now;
-    $('difference').textContent = isNaN(d) ? 'Scrivi la cifra vera e vedi la differenza.' : d === 0 ? 'Torna al centesimo.' : before ? `Il saldo di partenza cambia di ${signed(d)}.`
-      : holding ? `${signed(d)} rispetto all'ultimo valore. Cambia il totale, non le entrate.` : d < 0 ? `Mancano ${eur(-d)}: li segno come spesa non tracciata.` : `Ci sono ${eur(d)} in più: li segno tra le altre entrate.`;
+    const { diff: d } = read(), other = $('count');
+    $('difference').textContent = isNaN(d) ? hint : d === 0 ? 'Torna al centesimo.' : before ? `Il saldo di partenza cambia di ${signed(d)}.`
+      : holding ? `${signed(d)} rispetto all'ultimo valore. Cambia il totale, non le entrate.`
+        : `${d < 0 ? `Mancano ${eur(-d)}` : `Ci sono ${eur(d)} in più`}. Se correggi il saldo non conta come ${d < 0 ? 'spesa e il limite non cambia' : 'entrata'}.`;
+    if (other) { other.hidden = !d; other.textContent = d < 0 ? `No, ho speso ${eur(-d)} e non li ho segnati` : `No, ho ricevuto ${eur(d)} e non li ho segnati`; }
   };
 };
 

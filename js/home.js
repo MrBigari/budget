@@ -1,9 +1,9 @@
 // Home: quanto resta da spendere, dove sono andati i soldi, ultime spese.
-import { eur0, eurDown, today, thisMonth, daysIn, lower, inMonth, capital, endOf } from './util.js?v=3';
-import { icon, catColor, COLORS } from './icons.js?v=3';
-import { app, shortName } from './data.js?v=3';
-import { life, lifeAhead, limit, ranking, isLife, isMonth, done, split, toClose } from './calc.js?v=3';
-import { monthPicker, recentRows } from './ui.js?v=3';
+import { eur0, eurDown, today, thisMonth, daysIn, lower, inMonth, capital, endOf } from './util.js?v=4';
+import { icon, catColor, COLORS } from './icons.js?v=4';
+import { app, shortName } from './data.js?v=4';
+import { life, lifeAhead, limit, ranking, isLife, isMonth, done, split, toClose } from './calc.js?v=4';
+import { monthPicker, recentRows } from './ui.js?v=4';
 
 let view = 'life';     // 'life' = solo stile di vita, 'all' = tutte le spese
 export const setHomeView = v => (view = v);
@@ -41,7 +41,7 @@ const breakdown = (k, spent, max) => {
   const row = (x, cls) => `<div class="${cls}"><i style="background:${x.color}"></i><span>${cls === 'first' ? 'Più di tutto: ' : ''}${x.name}</span><b>${eur0(x.value)}</b></div>`;
   return `<div class="switcher" role="group" aria-label="Cosa mostrare"><button type="button" data-home="life" aria-pressed="${isLifeView}">Stile di vita</button><button type="button" data-home="all" aria-pressed="${!isLifeView}">Tutte le spese</button></div>
   <div class="stack" role="img" aria-label="${parts.map(x => `${x.name} ${eur0(x.value)}`).join(', ') || 'Nessuna spesa'}"><div>${parts.map(x => `<i style="width:${(x.value / scale * 100).toFixed(2)}%;background:${x.color}"></i>`).join('')}</div>${mark === null ? '' : `<u style="left:${Math.min(99, mark).toFixed(1)}%"></u>`}</div>
-  <div class="caption"><span>${sum ? `Spesi ${isLifeView ? '' : 'in tutto '}${eur0(sum)}` : 'Ancora nessuna spesa'}</span>${mark === null ? '' : `<span>${spent > max ? 'La tacca è il limite' : 'La tacca è oggi'}</span>`}${isLifeView && max ? `<span>Limite ${eur0(max)}</span>` : ''}</div>
+  <div class="caption"><span>${sum ? `Spesi ${isLifeView ? '' : 'in tutto '}${eur0(sum)}` : 'Ancora nessuna spesa'}</span>${mark === null || !sum ? '' : `<span>${spent > max ? 'La tacca è il limite' : 'La tacca è oggi'}</span>`}${isLifeView && max ? `<span>Limite ${eur0(max)}</span>` : ''}</div>
   ${parts.length ? row(parts[0], 'first') : ''}${parts.length > 1 ? `<div class="legend">${parts.slice(1).map(x => row(x, 'item')).join('')}</div>` : ''}`;
 };
 
@@ -55,7 +55,7 @@ const closeBanner = () => {
 
 export const home = () => {
   const k = app.month, max = limit(k), spent = life(k), left = max - spent - lifeAhead(k), [title, sub] = headline(k, spent, max, left);
-  const recent = app.S.moves.filter(m => done(m) && m.acc !== 'storico' && !(m.acc === 'busta' && m.day <= app.S.from));
+  const recent = app.S.moves.filter(m => done(m) && m.acc !== 'storico' && m.type !== 'val' && !(m.acc === 'busta' && m.day <= app.S.from));
   return `<div class="top">${monthPicker('home-month')}<button type="button" class="plain-icon" data-go="settings" aria-label="Impostazioni">${icon('settings', 24, 1.9)}</button></div>
   ${closeBanner()}
   <section class="pad"><h1 class="headline">${title}</h1>${sub ? `<p class="lead">${sub}</p>` : ''}${breakdown(k, spent, max)}</section>

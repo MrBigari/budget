@@ -1,18 +1,18 @@
 // Avvio: accesso, passaggio tra le schermate, tocchi.
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=3';
-import { $, esc, eur, signed, thisMonth, longDate, lower } from './util.js?v=3';
-import { icon } from './icons.js?v=3';
-import { app, connect, fetchAll, toDb, accName, shortName } from './data.js?v=3';
-import { onDraw, patch, refocus, sheet, closeSheet, save, toast, PRIMARY } from './ui.js?v=3';
-import { home, setHomeView } from './home.js?v=3';
-import { moves, wireMoves, filterBy } from './moves.js?v=3';
-import { accounts, toggleGroup, openAccount, openRefund, openTrips } from './accounts.js?v=3';
-import { analysis, setMode, pickMonth, moveBy, monthForCat } from './analysis.js?v=3';
-import { settings, settingsClick, switchRule, openGoal, openQuota } from './settings.js?v=3';
-import { setup, submitSetup, onSetup } from './setup.js?v=3';
-import { openEntry, entryClick, entryInput, entryChange, entrySubmit, entryClosed, entryOpen, onNewRule } from './entry.js?v=3';
-import { openClosing, closingClick, closingInput, closingSubmit, closingClosed, closingOpen } from './closing.js?v=3';
-import { toClose } from './calc.js?v=3';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=4';
+import { $, esc, eur, signed, thisMonth, longDate, lower } from './util.js?v=4';
+import { icon } from './icons.js?v=4';
+import { app, connect, fetchAll, toDb, accName, shortName } from './data.js?v=4';
+import { onDraw, patch, refocus, sheet, closeSheet, save, toast, valueTitle, PRIMARY } from './ui.js?v=4';
+import { home, setHomeView } from './home.js?v=4';
+import { moves, wireMoves, filterBy } from './moves.js?v=4';
+import { accounts, toggleGroup, openAccount, openRefund, openTrips } from './accounts.js?v=4';
+import { analysis, setMode, pickMonth, moveBy, monthForCat } from './analysis.js?v=4';
+import { settings, settingsClick, switchRule, openGoal, openQuota } from './settings.js?v=4';
+import { setup, submitSetup, onSetup } from './setup.js?v=4';
+import { openEntry, entryClick, entryInput, entryChange, entrySubmit, entryClosed, entryOpen, onNewRule } from './entry.js?v=4';
+import { openClosing, closingClick, closingInput, closingSubmit, closingClosed, closingOpen } from './closing.js?v=4';
+import { toClose } from './calc.js?v=4';
 
 const SCREENS = { home, moves, accounts, analysis, settings, setup };
 let screen = 'home';
@@ -35,13 +35,21 @@ const go = name => { screen = name; draw(); scrollTo(0, 0); };
 onSetup(() => go('setup'));
 
 // ----- Tocchi -----
+/** Una differenza segnata come spesa o entrata: si può dire che era solo un errore */
+const openDifference = m => {
+  const out = m.type === 'out', back = [['put', 'movements', [toDb(m)]]];
+  sheet('Differenza di saldo', `<p>${eur(m.amount)} ${out ? 'in meno' : 'in più'} su ${esc(accName(m.acc))}, ${longDate(m.day)}. Adesso conta come ${out ? 'spesa' : 'entrata'}.</p>${PRIMARY(`Era un errore, non una ${out ? 'spesa' : 'entrata'}`)}<button type="button" id="known">Mi ricordo cos'era</button>`,
+    () => save('Ora è una correzione del saldo', [['put', 'movements', [toDb({ id: m.id, day: m.day, type: 'val', amount: out ? -m.amount : m.amount, acc: m.acc })]]], back));
+  $('known').onclick = () => { closeSheet(); openEntry(m); };
+};
 const openMovement = id => {
   const m = app.S.moves.find(x => x.id === id);
   if ($('sheet').open) closeSheet();
   if (!m) return;
+  if (m.note === 'Differenza di saldo' && (m.type === 'out' || m.type === 'in')) return openDifference(m);
   if (m.type !== 'val' && m.type !== 'rb') return openEntry(m);
   const isValue = m.type === 'val';
-  sheet(isValue ? 'Aggiornamento di valore' : 'Rimborso', `<p>${isValue ? `${esc(accName(m.acc))}: ${signed(m.amount)}` : `${eur(Math.abs(m.amount))} ${m.amount > 0 ? 'ricevuti su' : 'pagati da'} ${esc(accName(m.acc))}`}, ${longDate(m.day)}.</p>${PRIMARY('Elimina')}`, () => save('Eliminato', [['del', 'movements', { id }]], [['put', 'movements', [toDb(m)]]]));
+  sheet(isValue ? valueTitle(m) : 'Rimborso', `<p>${isValue ? `${esc(accName(m.acc))}: ${signed(m.amount)}` : `${eur(Math.abs(m.amount))} ${m.amount > 0 ? 'ricevuti su' : 'pagati da'} ${esc(accName(m.acc))}`}, ${longDate(m.day)}.</p>${PRIMARY('Elimina')}`, () => save('Eliminato', [['del', 'movements', { id }]], [['put', 'movements', [toDb(m)]]]));
 };
 const DO = { add: () => openEntry(), 'close-month': () => { const k = toClose(); if (k !== null) openClosing(k); }, refund: openRefund, trips: openTrips, goal: openGoal, quota: openQuota };
 const showCategory = id => {

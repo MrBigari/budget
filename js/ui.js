@@ -1,8 +1,8 @@
 // Pezzi di interfaccia usati da più schermate: avvisi, finestre, righe, salvataggio con "Annulla".
-import { $, esc, eur, signed, toInput, parse, BAD_AMOUNT, nearDate, monthName, yearOf } from './util.js?v=3';
-import { icon, catIcon, COLORS } from './icons.js?v=3';
-import { app, write, accName, shortName } from './data.js?v=3';
-import { mine, done, accLabel, newestFirst, firstMonth, lastMonth } from './calc.js?v=3';
+import { $, esc, eur, signed, toInput, parse, BAD_AMOUNT, nearDate, monthName, yearOf } from './util.js?v=4';
+import { icon, catIcon, COLORS } from './icons.js?v=4';
+import { app, write, accName, shortName } from './data.js?v=4';
+import { mine, done, accLabel, newestFirst, firstMonth, lastMonth } from './calc.js?v=4';
 
 // ----- Ridisegno: app.js registra qui la funzione che aggiorna la schermata aperta -----
 let draw = () => {};
@@ -101,13 +101,14 @@ export const monthPicker = id => {
 };
 
 // ----- Righe dei movimenti -----
+export const valueTitle = m => (app.S.acc[m.acc]?.kind === 'inv' ? 'Aggiornamento di valore' : 'Correzione del saldo');
 const OTHER = { tr: 'move', rb: 'two', val: 'grow' };
 const describe = m => {
   const route = `Da ${accName(m.acc)} a ${accName(m.to)}`;
   if (m.type === 'tr') return { title: m.note || 'Spostamento', sub: route, value: eur(m.amount) };
   if (m.type === 'inv') return { title: m.note || shortName(m.cat), sub: route, value: eur(m.amount) };
   if (m.type === 'rb') return { title: 'Rimborso spese in due', sub: accName(m.acc), value: signed(m.amount) };
-  if (m.type === 'val') return { title: 'Aggiornamento di valore', sub: accName(m.acc), value: signed(m.amount) };
+  if (m.type === 'val') return { title: valueTitle(m), sub: accName(m.acc), value: signed(m.amount) };
   const extra = [(m.note || m.trip) && m.note !== shortName(m.cat) ? shortName(m.cat) : '', accLabel(m), m.emergency ? 'emergenza' : '', m.months ? `in ${m.months} stipendi` : '', m.rule ? 'si ripete' : ''];
   return { title: m.note || m.trip || shortName(m.cat), sub: extra.filter(Boolean).join(', '), value: (m.type === 'in' ? '+' : '') + eur(m.amount), shared: m.type === 'out' && (m.pct < 100 || m.by === 'lei') ? mine(m) : null };
 };
