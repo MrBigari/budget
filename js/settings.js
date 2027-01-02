@@ -1,14 +1,15 @@
 // Impostazioni: regole, spese fisse, categorie, conti.
-import { $, esc, eur, eur0, parse, thisMonth, firstOf, monthOf, monthName, lower, yearOf, longDate, nextDue, today, BAD_AMOUNT } from './util.js?v=6';
-import { icon, catIcon } from './icons.js?v=6';
-import { app, write, strip, FIXED, catName, accName } from './data.js?v=6';
-import { limit, tripQuota, withRole, names, closingOf, ruleLabel } from './calc.js?v=6';
-import { sheet, closeSheet, save, quick, redraw, toast, askAmount, field, moneyField, selectField, toggle, PRIMARY, sheetError } from './ui.js?v=6';
-import { openSetup } from './setup.js?v=6';
-import { exportExcel } from './excel.js?v=6';
-import { openLastClosing } from './closing.js?v=6';
-import { openCopy, copyLabel } from './backup.js?v=6';
-import { openPay, payLabel } from './payments.js?v=6';
+import { $, esc, eur, eur0, parse, thisMonth, firstOf, monthOf, monthName, lower, yearOf, longDate, nextDue, today, BAD_AMOUNT } from './util.js?v=7';
+import { icon, catIcon } from './icons.js?v=7';
+import { app, strip, FIXED, catName, accName } from './data.js?v=7';
+import { limit, tripQuota, withRole, names, closingOf, ruleLabel } from './calc.js?v=7';
+import { sheet, closeSheet, save, quick, redraw, toast, askAmount, field, moneyField, selectField, toggle, PRIMARY, sheetError } from './ui.js?v=7';
+import { write, flush, unsent } from './sync.js?v=7';
+import { openSetup } from './setup.js?v=7';
+import { exportExcel } from './excel.js?v=7';
+import { openLastClosing } from './closing.js?v=7';
+import { openCopy, copyLabel } from './backup.js?v=7';
+import { openPay, payLabel } from './payments.js?v=7';
 
 const item = (id, name, value = '') => `<button type="button" class="setting" data-set="${id}"><span>${name}</span><small>${value}</small>${icon('right', 18, 2.2)}</button>`;
 export const settings = () => {
@@ -120,13 +121,22 @@ const editAccount = (id, kind) => {
   wireDelete('accounts', id, 'Conto eliminato', openAccounts);
 };
 
+/** I movimenti non inviati restano sul dispositivo e partono al prossimo accesso */
+const leave = async () => {
+  const out = async () => { const { error } = await app.db.auth.signOut({ scope: 'local' }); return error ? 'Per uscire serve la connessione.' : ''; };
+  if (unsent().length) await flush();
+  const n = unsent().length;
+  if (n) { sheet('Esci', `<p>${n === 1 ? 'Un movimento non è ancora stato inviato' : `${n} movimenti non sono ancora stati inviati`}. Se esci ${n === 1 ? 'resta' : 'restano'} su questo dispositivo e ${n === 1 ? 'parte' : 'partono'} quando rientri.</p>${PRIMARY('Esci lo stesso')}`, out); return; }
+  const error = await out();
+  if (error) toast(error);
+};
 const OPEN = {
   copy: openCopy, pay: openPay,
   limit: openLimit, quota: openQuota, goal: openGoal, rules: openRules, categories: openCategories, accounts: openAccounts, setup: openSetup, excel: exportExcel, 'last-closing': openLastClosing,
   target: () => askAmount('Conto di tutti i giorni', `<p>Quanto vuoi avere su ${esc(names(withRole('liq')))} all'inizio di ogni mese.</p>`, 'Da tenere', app.S.target, setting('liquidity_target_cents', 'Aggiornato')),
   fund: () => askAmount('Fondo emergenza', `<p>Il valore pieno del fondo su ${esc(names(withRole('fund')))}. Se scende sotto, alla chiusura del mese l'app ti propone come ripristinarlo.</p>`, 'Valore pieno', app.S.fund, setting('fund_target_cents', 'Fondo aggiornato')),
   keep: () => askAmount('Conto stipendio', `<p>Quanto vuoi che resti sempre su ${esc(names(withRole('main')))} dopo i bonifici di fine mese.</p>`, 'Da lasciare', app.S.keep, setting('keep_main_cents', 'Aggiornato')),
-  logout: () => app.db.auth.signOut({ scope: 'local' }),
+  logout: leave,
 };
 export const settingsClick = b => {
   const d = b.dataset;

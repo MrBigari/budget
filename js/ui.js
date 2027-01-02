@@ -1,8 +1,9 @@
 // Pezzi di interfaccia usati da più schermate: avvisi, finestre, righe, salvataggio con "Annulla".
-import { $, esc, eur, signed, toInput, parse, BAD_AMOUNT, nearDate, monthName, yearOf } from './util.js?v=6';
-import { icon, catIcon, COLORS } from './icons.js?v=6';
-import { app, write, accName, shortName } from './data.js?v=6';
-import { mine, done, accLabel, newestFirst, firstMonth, lastMonth } from './calc.js?v=6';
+import { $, esc, eur, signed, toInput, parse, BAD_AMOUNT, nearDate, monthName, yearOf } from './util.js?v=7';
+import { icon, catIcon, COLORS } from './icons.js?v=7';
+import { app, accName, shortName } from './data.js?v=7';
+import { write, unsent, stateOf } from './sync.js?v=7';
+import { mine, done, accLabel, newestFirst, firstMonth, lastMonth } from './calc.js?v=7';
 
 // ----- Ridisegno: app.js registra qui la funzione che aggiorna la schermata aperta -----
 let draw = () => {};
@@ -37,6 +38,8 @@ export const patch = (box, html, id) => {
 // ----- Avviso in basso, con "Annulla" -----
 let timer, undo = null;
 const hideToast = () => { $('toast').hidden = true; if ($('toast').matches(':popover-open')) $('toast').hidePopover(); };
+/** C'è un avviso con "Annulla" ancora aperto */
+export const canUndo = () => !$('toast').hidden && !!undo;
 export const toast = (text, steps) => {
   clearTimeout(timer);
   undo = steps || null;
@@ -50,7 +53,7 @@ export const toast = (text, steps) => {
 export const save = async (text, steps, back) => {
   const error = await write(steps);
   redraw();
-  if (!error) toast(text, back);
+  if (!error) toast(unsent().length ? `${text}. Lo invio appena torna la rete` : text, back);
   return error;
 };
 /** Come save, ma mostra l'errore nell'avviso: per i tocchi fuori dalle finestre */
@@ -116,7 +119,7 @@ const look = m => (OTHER[m.type] ? `<span class="ci" style="color:${COLORS.need}
 /** date: 'near' mette la data sotto al titolo, 'column' la mette a sinistra */
 export const moveRow = (m, date = 'near', head = '') => {
   const d = describe(m);
-  return `<button type="button" class="row" data-edit="${m.id}">${date === 'column' ? `<span class="when">${head}</span>` : ''}${look(m)}<span class="grow"><b>${esc(d.title)}</b><small>${date === 'near' ? `${nearDate(m.day)}, ` : ''}${esc(d.sub)}${done(m) ? '' : ', in programma'}</small></span><span class="amount${m.type === 'in' ? ' plus' : ''}">${d.value}${d.shared === null || d.shared === undefined ? '' : `<small>tua parte ${eur(d.shared)}</small>`}</span></button>`;
+  return `<button type="button" class="row" data-edit="${m.id}">${date === 'column' ? `<span class="when">${head}</span>` : ''}${look(m)}<span class="grow"><b>${esc(d.title)}</b><small>${date === 'near' ? `${nearDate(m.day)}, ` : ''}${esc(d.sub)}${done(m) ? '' : ', in programma'}${stateOf(m.id) ? `, <em>${stateOf(m.id)}</em>` : ''}</small></span><span class="amount${m.type === 'in' ? ' plus' : ''}">${d.value}${d.shared === null || d.shared === undefined ? '' : `<small>tua parte ${eur(d.shared)}</small>`}</span></button>`;
 };
 export const recentRows = (list, n) => newestFirst(list).slice(0, n).map(m => moveRow(m)).join('');
 export const bar = (value, max, color) => `<span class="bar"><i style="width:${max > 0 ? Math.max(0, Math.min(100, value / max * 100)).toFixed(1) : 0}%;background:${color}"></i></span>`;

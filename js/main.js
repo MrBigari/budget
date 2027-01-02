@@ -1,20 +1,22 @@
 // Avvio: accesso, passaggio tra le schermate, tocchi.
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=6';
-import { $, esc, eur, signed, thisMonth, longDate, lower } from './util.js?v=6';
-import { icon } from './icons.js?v=6';
-import { app, connect, fetchAll, toDb, accName, shortName } from './data.js?v=6';
-import { onDraw, patch, refocus, sheet, closeSheet, save, toast, valueTitle, PRIMARY } from './ui.js?v=6';
-import { home, setHomeView } from './home.js?v=6';
-import { moves, wireMoves, filterBy } from './moves.js?v=6';
-import { accounts, toggleGroup, openAccount, openRefund, openTrips } from './accounts.js?v=6';
-import { analysis, setMode, pickMonth, moveBy, monthForCat } from './analysis.js?v=6';
-import { settings, settingsClick, switchRule, openGoal, openQuota } from './settings.js?v=6';
-import { setup, submitSetup, onSetup } from './setup.js?v=6';
-import { openEntry, entryClick, entryInput, entryChange, entrySubmit, entryClosed, entryOpen, onNewRule } from './entry.js?v=6';
-import { openClosing, closingClick, closingInput, closingSubmit, closingClosed, closingOpen } from './closing.js?v=6';
-import { openCopy, copyLater, readCopyDate, onRestored } from './backup.js?v=6';
-import { waiting, confirmPayment } from './payments.js?v=6';
-import { toClose } from './calc.js?v=6';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=7';
+import { $, esc, eur, signed, thisMonth, longDate, lower } from './util.js?v=7';
+import { icon } from './icons.js?v=7';
+import { app, connect, toDb, accName, shortName } from './data.js?v=7';
+import { onDraw, patch, refocus, sheet, closeSheet, save, toast, valueTitle, canUndo, PRIMARY } from './ui.js?v=7';
+import { fetchAll, flush, recall, forget, unsent, refused, retry, onSync } from './sync.js?v=7';
+import { startUpdates } from './update.js?v=7';
+import { home, setHomeView } from './home.js?v=7';
+import { moves, wireMoves, filterBy } from './moves.js?v=7';
+import { accounts, toggleGroup, openAccount, openRefund, openTrips } from './accounts.js?v=7';
+import { analysis, setMode, pickMonth, moveBy, monthForCat } from './analysis.js?v=7';
+import { settings, settingsClick, switchRule, openGoal, openQuota } from './settings.js?v=7';
+import { setup, submitSetup, onSetup } from './setup.js?v=7';
+import { openEntry, entryClick, entryInput, entryChange, entrySubmit, entryClosed, entryOpen, onNewRule } from './entry.js?v=7';
+import { openClosing, closingClick, closingInput, closingSubmit, closingClosed, closingOpen } from './closing.js?v=7';
+import { openCopy, copyLater, readCopyDate, onRestored } from './backup.js?v=7';
+import { waiting, confirmPayment } from './payments.js?v=7';
+import { toClose } from './calc.js?v=7';
 
 const SCREENS = { home, moves, accounts, analysis, settings, setup };
 let screen = 'home';
@@ -23,8 +25,18 @@ let screen = 'home';
 $('nav').innerHTML = [['home', 'Home', 'home'], ['moves', 'Movimenti', 'list'], null, ['accounts', 'Conti', 'wallet'], ['analysis', 'Analisi', 'bars']]
   .map(x => (x ? `<button type="button" data-go="${x[0]}">${icon(x[2], 24, 1.9)}<span>${x[1]}</span></button>` : `<button type="button" class="add-button" data-do="add" aria-label="Aggiungi un movimento">${icon('plus', 30, 2.4)}</button>`)).join('');
 
+// ----- Riga sopra al menu: compare solo senza rete o se un movimento non è stato accettato -----
+const clock = at => { const d = new Date(at), now = new Date(); return `${d.toDateString() === now.toDateString() ? 'oggi' : `del ${d.getDate()}/${d.getMonth() + 1}`} alle ${d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`; };
+const drawStatus = () => {
+  const box = $('status'), n = unsent().length, bad = refused().length;
+  const text = !app.rows || screen === 'setup' ? '' : bad ? `${bad === 1 ? 'Un movimento non è stato accettato' : `${bad} movimenti non sono stati accettati`}. Tocca per correggere`
+    : !app.offline ? '' : n ? `Senza rete, ${n === 1 ? 'un movimento' : `${n} movimenti`} da inviare` : `Senza rete, dati ${app.at ? clock(app.at) : 'non aggiornati'}`;
+  box.textContent = text; box.hidden = !text;
+  document.body.classList.toggle('has-status', !!text);
+};
 const draw = () => {
   if (!app.uid || !app.rows) return;
+  drawStatus();
   $('view').innerHTML = SCREENS[screen]();
   $('login').hidden = true;
   $('view').hidden = false;
@@ -64,7 +76,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   const d = b.dataset;
-  if ('close' in d) b.closest('dialog').close();
+  if (b.id === 'status') { const x = refused()[0]; if (x && app.S.moves.some(m => m.id === x.id)) { openMovement(x.id); toast(x.error); } else { if (x) retry(); refresh(); } }
+  else if ('close' in d) b.closest('dialog').close();
   else if (b.closest('#full')) { entryClick(b); closingClick(b); }
   else if (d.go) go(d.go);
   else if (d.do) DO[d.do]();
@@ -105,27 +118,37 @@ for (const d of [$('full'), $('sheet')]) d.addEventListener('click', e => {
 // ----- Aggiornamento quando si torna sull'app, senza toccare quello che si sta scrivendo -----
 let loading = null;
 const refresh = () => {
-  if (!app.uid || !app.rows?.settings.length || app.busy || loading || entryOpen() || closingOpen() || $('sheet').open || screen === 'setup') return;
-  loading = fetchAll().then(() => { if (app.uid && screen !== 'setup') draw(); }).catch(() => toast('Non riesco ad aggiornare: vedi gli ultimi dati caricati')).finally(() => (loading = null));
+  if (!app.uid || !app.rows?.settings.length || loading) return;
+  if (app.busy || entryOpen() || closingOpen() || $('sheet').open || screen === 'setup') { flush().then(x => x && draw()); return; }
+  const slow = setTimeout(() => { app.offline = true; drawStatus(); }, 6000);      // intanto si può già scrivere: va in coda
+  loading = fetchAll().then(() => { if (app.uid && screen !== 'setup') draw(); }).catch(drawStatus).finally(() => { clearTimeout(slow); loading = null; });
 };
 onNewRule(refresh);
+onSync(draw);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+addEventListener('online', refresh);
+addEventListener('offline', () => { app.offline = true; drawStatus(); });
+setInterval(() => { if (!document.hidden && app.rows && (app.offline || unsent().length)) refresh(); }, 15000);
 
 // ----- Accesso -----
 const showLogin = text => {
-  app.uid = null; app.rows = app.S = null; screen = 'home';
+  forget();
+  app.uid = null; app.rows = app.S = null; app.offline = false; screen = 'home';
+  drawStatus();
   for (const d of [$('full'), $('sheet')]) if (d.open) d.close();
   $('login').hidden = false; $('view').hidden = $('nav').hidden = true; $('view').innerHTML = '';
   $('login-wait').hidden = true; $('login-form').hidden = false; $('login-error').textContent = text || '';
 };
 const enter = async id => {
   if (app.uid === id) return;
+  if (app.rows) showLogin();               // sul dispositivo c'erano i dati di un altro account
   app.uid = id;
   $('login-form').hidden = true; $('login-wait').hidden = false; $('login-wait').textContent = 'Carico i tuoi dati…';
   try {
     await fetchAll();
     app.month = thisMonth();
     go(app.rows.settings.length ? 'home' : 'setup');
+    if (unsent().length) refresh();
   } catch (e) {
     const missing = /does not exist|schema cache|could not find/i.test(e?.message || '');
     $('login-wait').innerHTML = `${missing ? 'Manca un passaggio su Supabase: nell\'SQL Editor esegui <b>03-aggiornamento-completo.sql</b>, poi premi Riprova.' : `Non riesco a caricare i dati. ${esc(e?.message || '')}`}<button type="button" class="primary" id="retry">Riprova</button>`;
@@ -143,4 +166,17 @@ $('login-form').addEventListener('submit', async e => {
 
 if (!SUPABASE_URL.startsWith('https://') || !SUPABASE_KEY) { showLogin('Manca la configurazione: inserisci i valori nel file js/config.js.'); $('login-go').disabled = true; }
 else if (!window.supabase) { showLogin('Non riesco a caricare una parte dell\'app. Controlla la connessione e ricarica la pagina.'); $('login-go').disabled = true; }
-else connect().auth.onAuthStateChange((event, session) => setTimeout(() => { if (session?.user) { readCopyDate(session.user); enter(session.user.id); } else if (app.uid || event === 'INITIAL_SESSION') showLogin(); }, 0));
+else {
+  connect();
+  // gli ultimi dati si vedono subito, poi si aggiornano
+  if (recall()) { app.month = thisMonth(); app.offline = !navigator.onLine; go('home'); refresh(); }
+  // senza rete un accesso scaduto non si può rinnovare: finché c'è la sua chiave non è un'uscita
+  const key = `sb-${new URL(SUPABASE_URL).hostname.split('.')[0]}-auth-token`, kept = () => { try { return !!localStorage.getItem(key); } catch { return false; } };
+  app.db.auth.onAuthStateChange((event, session) => setTimeout(() => {
+    if (session?.user) { readCopyDate(session.user); enter(session.user.id); }
+    else if (event === 'SIGNED_OUT' || !kept()) { if (app.uid || event === 'INITIAL_SESSION') showLogin(); }
+    else if (!app.rows) showLogin('Controlla la connessione e riprova.');
+  }, 0));
+}
+startUpdates(() => !app.busy && !loading && !canUndo() && !$('full').open && !$('sheet').open && screen !== 'setup' && ($('login').hidden || !$('email').value));
+navigator.storage?.persist?.().catch(() => { /* facoltativo */ });

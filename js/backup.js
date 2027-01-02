@@ -1,8 +1,9 @@
 // Copia di sicurezza: un file con tutti i dati, e il ripristino da quel file.
-import { $, today, thisMonth, firstOf, longDate } from './util.js?v=6';
-import { app, KEYS, strip, fetchAll, write } from './data.js?v=6';
-import { closingOf } from './calc.js?v=6';
-import { sheet, redraw, toast, sheetError, PRIMARY } from './ui.js?v=6';
+import { $, today, thisMonth, firstOf, longDate } from './util.js?v=7';
+import { app, KEYS, strip } from './data.js?v=7';
+import { fetchAll, write } from './sync.js?v=7';
+import { closingOf } from './calc.js?v=7';
+import { sheet, redraw, toast, sheetError, PRIMARY } from './ui.js?v=7';
 
 const APP = 'spese', VERSION = 1, TABLES = Object.keys(KEYS).filter(t => t !== 'payments');
 

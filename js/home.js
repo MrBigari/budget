@@ -1,11 +1,11 @@
 // Home: quanto resta da spendere, dove sono andati i soldi, ultime spese.
-import { eur0, eurDown, today, thisMonth, monthOf, daysIn, lower, inMonth, capital, endOf } from './util.js?v=6';
-import { icon, catColor, COLORS } from './icons.js?v=6';
-import { app, shortName } from './data.js?v=6';
-import { life, lifeAhead, limit, ranking, isLife, isMonth, done, split, toClose } from './calc.js?v=6';
-import { monthPicker, recentRows } from './ui.js?v=6';
-import { copyDue } from './backup.js?v=6';
-import { waiting, waitingBox } from './payments.js?v=6';
+import { eur0, eurDown, today, thisMonth, monthOf, daysIn, lower, inMonth, capital, endOf } from './util.js?v=7';
+import { icon, catColor, COLORS } from './icons.js?v=7';
+import { app, shortName } from './data.js?v=7';
+import { life, lifeAhead, limit, ranking, isLife, isMonth, done, split, toClose } from './calc.js?v=7';
+import { monthPicker, recentRows } from './ui.js?v=7';
+import { copyDue } from './backup.js?v=7';
+import { waiting, waitingBox } from './payments.js?v=7';
 
 let view = 'life';     // 'life' = solo stile di vita, 'all' = tutte le spese
 export const setHomeView = v => (view = v);

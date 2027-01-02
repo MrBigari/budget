@@ -1,10 +1,11 @@
 // Pagamenti con Apple Pay: l'iPhone li manda a Supabase, qui si confermano.
-import { $, esc, eur, nearDate, sum, today, longDate } from './util.js?v=6';
-import { icon, catIcon } from './icons.js?v=6';
-import { app, toDb, strip, visible, ofKind, accName, shortName, fetchAll } from './data.js?v=6';
-import { newestFirst, one } from './calc.js?v=6';
-import { quick, sheet, redraw, toast, sheetError, PRIMARY } from './ui.js?v=6';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=6';
+import { $, esc, eur, nearDate, sum, today, longDate } from './util.js?v=7';
+import { icon, catIcon } from './icons.js?v=7';
+import { app, toDb, strip, visible, ofKind, accName, shortName } from './data.js?v=7';
+import { fetchAll } from './sync.js?v=7';
+import { newestFirst, one } from './calc.js?v=7';
+import { quick, sheet, redraw, toast, sheetError, PRIMARY } from './ui.js?v=7';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=7';
 
 // ----- Dal negozio alla categoria -----
 const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, ' ').trim();

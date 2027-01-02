@@ -1,9 +1,9 @@
 // Chiusura del mese: i bonifici da fare, calcolati e poi registrati tutti insieme.
-import { $, esc, eur, eur0, parse, toInput, today, lower, monthName, firstOf, thisMonth, BAD_AMOUNT, sum } from './util.js?v=6';
-import { icon } from './icons.js?v=6';
-import { app, toDb, strip, accName, shortName } from './data.js?v=6';
-import { plan, installment, limit, life, one, roleOf, closingOf } from './calc.js?v=6';
-import { save, quick, sheet, refocus, PRIMARY } from './ui.js?v=6';
+import { $, esc, eur, eur0, parse, toInput, today, lower, monthName, firstOf, thisMonth, BAD_AMOUNT, sum } from './util.js?v=7';
+import { icon } from './icons.js?v=7';
+import { app, toDb, strip, accName, shortName } from './data.js?v=7';
+import { plan, installment, limit, life, one, roleOf, closingOf } from './calc.js?v=7';
+import { save, quick, sheet, refocus, PRIMARY } from './ui.js?v=7';
 
 let c = null;   // la chiusura aperta
 

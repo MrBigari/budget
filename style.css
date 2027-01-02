@@ -57,6 +57,10 @@ h3 { font-size: 18px; line-height: 1.25; }
 .primary { display: grid; place-items: center; width: 100%; min-height: 58px; border-radius: 16px; background: var(--green); color: #fff; font-weight: 600; font-size: 18px; text-align: center; }
 
 #nav { position: fixed; z-index: 5; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; max-width: 560px; height: calc(62px + var(--dock)); margin: auto; padding: 0 8px var(--dock); background: #fff; border-top: 1px solid var(--line); }
+/* riga sopra al menu: senza rete, movimenti da inviare */
+#status { position: fixed; z-index: 4; inset: auto 0 calc(62px + var(--dock)); display: block; width: 100%; max-width: 560px; margin: auto; padding: 9px 16px; background: var(--warm); color: var(--warm-ink); font-weight: 500; font-size: 14px; text-align: center; }
+.has-status #view { padding-bottom: calc(128px + var(--dock)); }
+.row em { font-style: normal; font-weight: 600; color: var(--warm-ink); }
 #nav button { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 56px; font-weight: 600; font-size: 13px; color: var(--muted); }
 #nav [aria-current] { color: var(--ink); }
 #nav [aria-current] svg { stroke-width: 2.5; }
@@ -303,6 +307,7 @@ dialog::backdrop { background: rgb(16 22 19 / .5); }
 .closing .error { margin: 8px 0; }
 
 #toast { position: fixed; inset: auto 16px calc(76px + var(--dock)); z-index: 9; display: flex; align-items: center; gap: 10px; width: auto; max-width: 460px; min-height: 56px; margin: 0 auto; padding: 8px 8px 8px 18px; border: 0; border-radius: 16px; background: var(--ink); color: #fff; pointer-events: none; }
+.has-status #toast { bottom: calc(114px + var(--dock)); }
 #toast span { flex: 1; }
 #toast button { pointer-events: auto; min-height: 44px; padding: 0 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 

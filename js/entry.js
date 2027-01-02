@@ -1,10 +1,10 @@
 // Aggiungere o modificare un movimento: prima la categoria, poi l'importo.
-import { $, esc, eur, parse, toInput, today, monthOf, nextDue, nearDate, longDate, MIN_DATE, MAX_DATE } from './util.js?v=6';
-import { icon, catIcon } from './icons.js?v=6';
-import { app, toDb, ofKind, macro, shortName, catName, visible, accName } from './data.js?v=6';
-import { favourites, accountFor, one, roleOf } from './calc.js?v=6';
-import { save, select, toggle, patch, toast } from './ui.js?v=6';
-import { settle } from './payments.js?v=6';
+import { $, esc, eur, parse, toInput, today, monthOf, nextDue, nearDate, longDate, MIN_DATE, MAX_DATE } from './util.js?v=7';
+import { icon, catIcon } from './icons.js?v=7';
+import { app, toDb, ofKind, macro, shortName, catName, visible, accName } from './data.js?v=7';
+import { favourites, accountFor, one, roleOf } from './calc.js?v=7';
+import { save, select, toggle, patch, toast } from './ui.js?v=7';
+import { settle } from './payments.js?v=7';
 
 let e = null;                 // il movimento che si sta scrivendo
 let afterRule = () => {};     // dopo una nuova spesa fissa si rileggono i dati: potrebbero esserci scadenze già passate
@@ -23,7 +23,7 @@ export const openEntry = (m, pay) => {
   e.ruleId = crypto.randomUUID();
   if (pay) Object.assign(e, { pay, id: pay.id, step: pay.cat ? 2 : 1, cat: pay.cat, acc: pay.acc, day: pay.day, note: pay.note, amount: pay.amount ? toInput(pay.amount) : '' });
   draw();
-  if (!$('full').open) $('full').showModal();
+  if (!$('full').open) { $('full').showModal(); fit(); }       // la larghezza della cifra si misura solo a finestra aperta
 };
 
 // ----- Passo 1: la categoria -----

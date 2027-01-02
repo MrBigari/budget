@@ -1,9 +1,9 @@
 // Analisi: il mese e l'anno.
-import { ym, eur, eur0, sum, MONTHS, BASE_YEAR, monthName, yearOf, thisMonth, today, daysIn } from './util.js?v=6';
-import { icon, catIcon, catColor, COLORS } from './icons.js?v=6';
-import { app, macro, shortName } from './data.js?v=6';
-import { split, ranking, usual, limit, life, isMonth, done, dayTotals, firstMonth, lastMonth } from './calc.js?v=6';
-import { bar } from './ui.js?v=6';
+import { ym, eur, eur0, sum, MONTHS, BASE_YEAR, monthName, yearOf, thisMonth, today, daysIn } from './util.js?v=7';
+import { icon, catIcon, catColor, COLORS } from './icons.js?v=7';
+import { app, macro, shortName } from './data.js?v=7';
+import { split, ranking, usual, limit, life, isMonth, done, dayTotals, firstMonth, lastMonth } from './calc.js?v=7';
+import { bar } from './ui.js?v=7';
 
 const view = { mode: 'month', year: null, picked: null };
 export const setMode = mode => (view.mode = mode);

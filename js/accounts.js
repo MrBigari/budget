@@ -1,9 +1,9 @@
 // Conti: totale, obiettivo casa e gruppi a scomparsa.
-import { $, esc, eur, eur0, parse, signed, today, lower, thisMonth, yearOf, BASE_YEAR, longDate, BAD_AMOUNT } from './util.js?v=6';
-import { icon, COLORS } from './icons.js?v=6';
-import { app, toDb, strip, ofKind, accName } from './data.js?v=6';
-import { balance, credit, wealth, withRole, roleBalance, daily, trips, tripsDue, tripQuota, done, mine, live, names, one } from './calc.js?v=6';
-import { sheet, closeSheet, sheetError, save, toast, field, moneyField, PRIMARY, selectField, recentRows, bar } from './ui.js?v=6';
+import { $, esc, eur, eur0, parse, signed, today, lower, thisMonth, yearOf, BASE_YEAR, longDate, BAD_AMOUNT } from './util.js?v=7';
+import { icon, COLORS } from './icons.js?v=7';
+import { app, toDb, strip, ofKind, accName } from './data.js?v=7';
+import { balance, credit, wealth, withRole, roleBalance, daily, trips, tripsDue, tripQuota, done, mine, live, names, one } from './calc.js?v=7';
+import { sheet, closeSheet, sheetError, save, toast, field, moneyField, PRIMARY, selectField, recentRows, bar } from './ui.js?v=7';
 
 let open = 'spend';
 export const toggleGroup = id => (open = open === id ? '' : id);
