@@ -1,19 +1,20 @@
 // Avvio: accesso, passaggio tra le schermate, tocchi.
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=5';
-import { $, esc, eur, signed, thisMonth, longDate, lower } from './util.js?v=5';
-import { icon } from './icons.js?v=5';
-import { app, connect, fetchAll, toDb, accName, shortName } from './data.js?v=5';
-import { onDraw, patch, refocus, sheet, closeSheet, save, toast, valueTitle, PRIMARY } from './ui.js?v=5';
-import { home, setHomeView } from './home.js?v=5';
-import { moves, wireMoves, filterBy } from './moves.js?v=5';
-import { accounts, toggleGroup, openAccount, openRefund, openTrips } from './accounts.js?v=5';
-import { analysis, setMode, pickMonth, moveBy, monthForCat } from './analysis.js?v=5';
-import { settings, settingsClick, switchRule, openGoal, openQuota } from './settings.js?v=5';
-import { setup, submitSetup, onSetup } from './setup.js?v=5';
-import { openEntry, entryClick, entryInput, entryChange, entrySubmit, entryClosed, entryOpen, onNewRule } from './entry.js?v=5';
-import { openClosing, closingClick, closingInput, closingSubmit, closingClosed, closingOpen } from './closing.js?v=5';
-import { openCopy, copyLater, readCopyDate, onRestored } from './backup.js?v=5';
-import { toClose } from './calc.js?v=5';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=6';
+import { $, esc, eur, signed, thisMonth, longDate, lower } from './util.js?v=6';
+import { icon } from './icons.js?v=6';
+import { app, connect, fetchAll, toDb, accName, shortName } from './data.js?v=6';
+import { onDraw, patch, refocus, sheet, closeSheet, save, toast, valueTitle, PRIMARY } from './ui.js?v=6';
+import { home, setHomeView } from './home.js?v=6';
+import { moves, wireMoves, filterBy } from './moves.js?v=6';
+import { accounts, toggleGroup, openAccount, openRefund, openTrips } from './accounts.js?v=6';
+import { analysis, setMode, pickMonth, moveBy, monthForCat } from './analysis.js?v=6';
+import { settings, settingsClick, switchRule, openGoal, openQuota } from './settings.js?v=6';
+import { setup, submitSetup, onSetup } from './setup.js?v=6';
+import { openEntry, entryClick, entryInput, entryChange, entrySubmit, entryClosed, entryOpen, onNewRule } from './entry.js?v=6';
+import { openClosing, closingClick, closingInput, closingSubmit, closingClosed, closingOpen } from './closing.js?v=6';
+import { openCopy, copyLater, readCopyDate, onRestored } from './backup.js?v=6';
+import { waiting, confirmPayment } from './payments.js?v=6';
+import { toClose } from './calc.js?v=6';
 
 const SCREENS = { home, moves, accounts, analysis, settings, setup };
 let screen = 'home';
@@ -68,6 +69,8 @@ document.addEventListener('click', e => {
   else if (d.go) go(d.go);
   else if (d.do) DO[d.do]();
   else if (d.edit) openMovement(d.edit);
+  else if (d.pay) { const p = waiting().find(x => x.id === d.pay); if (p) openEntry(null, p); }
+  else if (d.confirm) { b.disabled = true; confirmPayment(d.confirm); }
   else if (d.home) { setHomeView(d.home); draw(); refocus(`[data-home="${d.home}"]`); }
   else if (d.group) { toggleGroup(d.group); draw(); refocus(`[data-group="${d.group}"]`); }
   else if (d.acc) openAccount(d.acc);

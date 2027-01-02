@@ -1,9 +1,10 @@
 // Aggiungere o modificare un movimento: prima la categoria, poi l'importo.
-import { $, esc, eur, parse, toInput, today, monthOf, nextDue, nearDate, longDate, MIN_DATE, MAX_DATE } from './util.js?v=5';
-import { icon, catIcon } from './icons.js?v=5';
-import { app, toDb, ofKind, macro, shortName, catName, visible, accName } from './data.js?v=5';
-import { favourites, accountFor, one, roleOf } from './calc.js?v=5';
-import { save, select, toggle, patch } from './ui.js?v=5';
+import { $, esc, eur, parse, toInput, today, monthOf, nextDue, nearDate, longDate, MIN_DATE, MAX_DATE } from './util.js?v=6';
+import { icon, catIcon } from './icons.js?v=6';
+import { app, toDb, ofKind, macro, shortName, catName, visible, accName } from './data.js?v=6';
+import { favourites, accountFor, one, roleOf } from './calc.js?v=6';
+import { save, select, toggle, patch, toast } from './ui.js?v=6';
+import { settle } from './payments.js?v=6';
 
 let e = null;                 // il movimento che si sta scrivendo
 let afterRule = () => {};     // dopo una nuova spesa fissa si rileggono i dati: potrebbero esserci scadenze già passate
@@ -13,12 +14,14 @@ const isInv = () => e.type === 'out' && macro(e.cat) === 'Investimenti';
 const cents = () => Math.max(0, parse(e.amount || '0') || 0);
 const byKeyboard = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-export const openEntry = m => {
+/** m = movimento da modificare, pay = pagamento Apple Pay da confermare */
+export const openEntry = (m, pay) => {
   const shared = m?.type === 'out' && (m.pct < 100 || m.by === 'lei');
   e = m
     ? { was: m, id: m.id, type: m.type === 'inv' ? 'out' : m.type, step: 2, cat: m.cat, amount: toInput(m.amount), acc: m.acc, to: m.to, day: m.day, note: m.note || '', trip: m.trip || '', shared, by: m.by || 'me', pct: shared ? m.pct : 50, kind: m.emergency ? 'e' : m.months ? 'r' : 'n', months: m.months || 4, repeat: false }
     : { was: null, id: crypto.randomUUID(), type: 'out', step: 1, cat: null, amount: '', acc: null, to: null, day: today(), note: '', trip: '', shared: false, by: 'me', pct: 50, kind: 'n', months: 4, repeat: false };
   e.ruleId = crypto.randomUUID();
+  if (pay) Object.assign(e, { pay, id: pay.id, step: pay.cat ? 2 : 1, cat: pay.cat, acc: pay.acc, day: pay.day, note: pay.note, amount: pay.amount ? toInput(pay.amount) : '' });
   draw();
   if (!$('full').open) $('full').showModal();
 };
@@ -26,12 +29,13 @@ export const openEntry = m => {
 // ----- Passo 1: la categoria -----
 const TABS = [['out', 'Uscita'], ['in', 'Entrata'], ['tr', 'Sposta soldi']];
 const tile = c => `<button type="button" data-choose="${c.id}">${catIcon(c.id, 27)}<span>${esc(shortName(c.id))}</span></button>`;
+const DISCARD = '<button type="button" class="link bad" data-discard>Scarta</button>';
 const stepOne = () => {
   const cats = visible(app.S.categories, e.cat), of = g => cats.filter(c => c.macro === g), top = favourites(6);
   const others = [...of('Stile di vita'), ...of('Necessarie')].filter(c => !top.includes(c.id) && (c.id !== 'nt' || e.cat === 'nt'));
   const body = e.type === 'in' ? `<div class="tiles">${of('Entrate').map(tile).join('')}</div>`
     : `<h3>Le tue più usate</h3><div class="tiles">${top.map(id => tile(app.S.cat[id])).join('')}</div><h3>Tutte le altre</h3><div class="tiles slim">${others.map(tile).join('')}</div>${of('Investimenti').length ? `<h3>Metti da parte</h3><div class="tiles slim">${of('Investimenti').map(tile).join('')}</div>` : ''}`;
-  return `<div class="top"><h1 id="full-title">${e.type === 'in' ? 'Cosa hai ricevuto?' : 'Cosa hai pagato?'}</h1><button type="button" class="plain-icon" data-close aria-label="Chiudi">${icon('close', 26)}</button></div>
+  return `<div class="top"><h1 id="full-title">${e.type === 'in' ? 'Cosa hai ricevuto?' : 'Cosa hai pagato?'}</h1><button type="button" class="plain-icon" data-close aria-label="Chiudi">${icon('close', 26)}</button></div>${e.pay ? `<div class="pay-about"><span class="grow"><b>${esc(e.pay.title)}</b><small>${nearDate(e.pay.day)}${e.pay.amount ? `, ${eur(e.pay.amount)}` : e.pay.text ? `, ${esc(e.pay.text)}` : ''}</small></span>${DISCARD}</div>` : ''}
   <div class="tabs" role="group" aria-label="Tipo di movimento">${TABS.map(([v, t]) => `<button type="button" data-type="${v}" aria-pressed="${v === e.type}">${t}</button>`).join('')}</div><div class="choose">${body}</div>`;
 };
 
@@ -54,6 +58,7 @@ const details = () => {
   if (e.type === 'out' && !e.was && !(out && e.shared) && e.cat !== 'viaggi' && kind === 'n') rows.push(toggle('e-repeat', 'Si ripete ogni mese', e.repeat));
   rows.push(line('Nota', `<input class="inline" id="e-note" maxlength="200" autocomplete="off" placeholder="Aggiungi" value="${esc(e.note)}">`, 'e-note'));
   const hints = [];
+  if (e.pay && !e.pay.amount) hints.push(e.pay.text ? `L'iPhone ha mandato "${esc(e.pay.text)}": scrivi quanto hai pagato in euro.` : 'L\'importo non è arrivato: scrivilo tu.');
   if (inv) hints.push('Non conta come spesa: sposta soldi tra i tuoi conti.');
   if (kind === 'e') hints.push(roleOf(e.acc) === 'liq' && one('fund') ? `Resta fuori dal limite. Alla chiusura del mese la copre ${accName(one('fund'))}, e dal mese dopo rimetti i soldi nel fondo.` : 'Resta fuori dal limite del mese.');
   if (kind === 'r') hints.push('Resta fuori dal limite del mese.');
@@ -62,7 +67,7 @@ const details = () => {
   return rows.join('') + (hints.length ? `<p class="note">${hints.join(' ')}</p>` : '');
 };
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', 'del'];
-const stepTwo = () => `<div class="top entry-top"><button type="button" class="plain-icon" data-back aria-label="Cambia categoria o tipo">${icon('left', 26)}</button><h1 id="full-title">${e.type === 'tr' ? `<span class="ci">${icon('move', 25)}</span>Sposta soldi` : `${catIcon(e.cat, 26)}${esc(catName(e.cat))}`}</h1>${e.was ? '<button type="button" class="link bad" data-delete>Elimina</button>' : `<button type="button" class="plain-icon" data-close aria-label="Chiudi">${icon('close', 26)}</button>`}</div>
+const stepTwo = () => `<div class="top entry-top"><button type="button" class="plain-icon" data-back aria-label="Cambia categoria o tipo">${icon('left', 26)}</button><h1 id="full-title">${e.type === 'tr' ? `<span class="ci">${icon('move', 25)}</span>Sposta soldi` : `${catIcon(e.cat, 26)}${esc(catName(e.cat))}`}</h1>${e.was ? '<button type="button" class="link bad" data-delete>Elimina</button>' : e.pay ? DISCARD : `<button type="button" class="plain-icon" data-close aria-label="Chiudi">${icon('close', 26)}</button>`}</div>
   <div class="amount-box"><input id="amount" ${byKeyboard() ? 'inputmode="decimal"' : 'inputmode="none"'} autocomplete="off" placeholder="0" aria-label="Importo in euro" value="${esc(e.amount)}"><span aria-hidden="true">€</span><i id="amount-size" aria-hidden="true"></i></div>
   <p class="error pad" id="entry-error" role="alert"></p><div class="details" id="details">${details()}</div>
   <div class="pad-keys">${KEYS.map(k => `<button type="button" data-key="${k}" aria-label="${k === 'del' ? 'Cancella' : k === ',' ? 'Virgola' : k}">${k === 'del' ? icon('erase', 26) : k}</button>`).join('')}</div>
@@ -91,7 +96,7 @@ const defaults = () => {
   if (e.type === 'tr') { e.cat = null; e.acc = one('main') || ofKind('conto')[0]?.id; e.to = one('liq') || 'cash'; }
   else if (e.type === 'in') e.acc ||= one('main') || ofKind('conto')[0]?.id;
   else if (isInv()) { e.acc = e.cat === 'ipen' ? 'busta' : one('main') || one('liq'); e.to = app.S.cat[e.cat].dest_account || app.S.goalAcc; }
-  else e.acc = accountFor(e.cat);
+  else e.acc = e.pay ? e.pay.acc : accountFor(e.cat);
 };
 const press = k => {
   let a = e.amount;
@@ -108,7 +113,7 @@ const store = async () => {
   if (!(amount > 0)) return fail('Scrivi un importo, per esempio 12,50');
   if ((type === 'tr' || inv) && e.acc === e.to) return fail('Scegli due conti diversi');
   if (!e.day || e.day < MIN_DATE || e.day > MAX_DATE) return fail('Scegli una data tra il 2020 e il 2035');
-  const m = { id: e.id, day: e.day, type, amount, note: e.note.trim(), rule: was?.rule, closing: was?.closing, settles: was?.settles };
+  const m = { id: e.id, day: e.day, type, amount, note: e.note.trim(), rule: was?.rule, closing: was?.closing, settles: was?.settles, shop: was?.shop || e.pay?.shop };
   if (type !== 'tr') m.cat = e.cat;
   if (by === 'me') m.acc = e.acc;
   if (type === 'tr' || inv) m.to = e.to;
@@ -126,6 +131,7 @@ const store = async () => {
     back.push(['del', 'recurring', { id: e.ruleId }]);
   }
   steps.push(['put', 'movements', [toDb(m)]]);
+  if (e.pay) { const s = settle(e.pay); steps.push(...s.steps); back.push(...s.back); }
   $('entry-save').disabled = true;
   app.month = monthOf(e.day);
   const error = await save(was ? 'Movimento aggiornato' : e.day > today() ? 'Movimento programmato' : 'Salvato', steps, was ? [['put', 'movements', [toDb(was)]]] : back);
@@ -143,6 +149,7 @@ export const entryClick = async b => {
   else if ('back' in d) { e.step = 1; if (e.type === 'tr') { e.type = 'out'; e.acc = e.to = null; } draw(); }
   else if (d.key) press(d.key);
   else if (d.by) { e.by = d.by; redrawDetails(); }
+  else if ('discard' in d) { const s = settle(e.pay); b.disabled = true; const error = await save('Pagamento scartato', s.steps, s.back); if (error) { b.disabled = false; toast(error); } else $('full').close(); }
   else if ('delete' in d) { b.disabled = true; const error = await save('Movimento eliminato', [['del', 'movements', { id: e.id }]], [['put', 'movements', [toDb(e.was)]]]); if (error) { b.disabled = false; fail(error); } else $('full').close(); }
   else return false;
   return true;

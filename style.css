@@ -97,6 +97,26 @@ h3 { font-size: 18px; line-height: 1.25; }
 .row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .row:last-child { border-bottom: 0; }
 
+/* ----- Pagamenti Apple Pay da confermare ----- */
+.waiting { margin: 10px 16px 24px; padding: 18px 20px 8px; border-radius: 22px; background: var(--soft); }
+.waiting h2 { font-size: 20px; }
+.waiting .note { margin: 4px 0 6px; }
+.pay { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); }
+.pay:last-child { border-bottom: 0; }
+.pay .row { flex: 1; min-width: 0; border: 0; gap: 12px; }
+.pay em { font-style: normal; font-weight: 600; color: var(--red); }
+.confirm { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--green); color: #fff; }
+.pay-about { display: flex; align-items: center; gap: 12px; margin: 0 16px 12px; padding: 10px 16px; border-radius: 14px; background: var(--soft); }
+.pay-about small { display: block; color: var(--muted); }
+.guide { display: grid; gap: 16px; margin: 0; padding-left: 22px; list-style: decimal; }
+.guide li::marker { font-weight: 600; }
+.guide dl { display: grid; gap: 10px; margin: 10px 0 0; }
+.guide dt { font-weight: 600; }
+.guide dd { margin: 0; color: var(--muted); }
+.copy { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; margin-top: 8px; padding: 0 14px; border-radius: 12px; background: var(--soft); }
+.copy code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; text-align: left; }
+.copy span { font-weight: 600; color: var(--green); }
+
 /* ----- Movimenti ----- */
 .search { display: flex; align-items: center; gap: 10px; height: 48px; margin-top: 14px; padding: 0 14px; border-radius: 14px; background: var(--soft); color: var(--muted); }
 .search input { flex: 1; height: 100%; border: 0; outline: 0; background: none; color: var(--ink); }

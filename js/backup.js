@@ -1,10 +1,10 @@
 // Copia di sicurezza: un file con tutti i dati, e il ripristino da quel file.
-import { $, today, thisMonth, firstOf, longDate } from './util.js?v=5';
-import { app, KEYS, strip, fetchAll, write } from './data.js?v=5';
-import { closingOf } from './calc.js?v=5';
-import { sheet, redraw, toast, sheetError, PRIMARY } from './ui.js?v=5';
+import { $, today, thisMonth, firstOf, longDate } from './util.js?v=6';
+import { app, KEYS, strip, fetchAll, write } from './data.js?v=6';
+import { closingOf } from './calc.js?v=6';
+import { sheet, redraw, toast, sheetError, PRIMARY } from './ui.js?v=6';
 
-const APP = 'spese', VERSION = 1, TABLES = Object.keys(KEYS);
+const APP = 'spese', VERSION = 1, TABLES = Object.keys(KEYS).filter(t => t !== 'payments');
 
 // ----- Quando è stata fatta l'ultima copia: la data sta nell'account, così vale su telefono e PC -----
 export const readCopyDate = user => (app.copy = user?.user_metadata?.ultima_copia || null);

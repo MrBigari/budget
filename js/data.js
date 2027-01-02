@@ -1,25 +1,25 @@
 // Dati: copia locale delle tabelle di Supabase, sempre allineata al database.
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=5';
-import { today } from './util.js?v=5';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=6';
+import { today } from './util.js?v=6';
 
 /** Stato dell'app. rows = tabelle così come sono nel database, S = gli stessi dati pronti per i calcoli */
-export const app = { db: null, uid: null, rows: null, S: null, month: 0, busy: false, copy: null };
+export const app = { db: null, uid: null, rows: null, S: null, month: 0, busy: false, copy: null, pay: false, payKey: null };
 
 export const connect = () => (app.db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY));
 
-export const KEYS = { movements: ['id'], recurring: ['id'], budgets: ['category', 'from_month'], accounts: ['id'], categories: ['id'], settings: ['user_id'], limits: ['from_month'], closings: ['month'] };
+export const KEYS = { movements: ['id'], recurring: ['id'], budgets: ['category', 'from_month'], accounts: ['id'], categories: ['id'], settings: ['user_id'], limits: ['from_month'], closings: ['month'], payments: ['id'] };
 const PER_USER = ['budgets', 'accounts', 'categories', 'limits', 'closings'];
 
 // ----- Movimenti: dal database ai calcoli e ritorno -----
 export const fromDb = r => ({
   id: r.id, day: r.day, type: r.type, amount: +r.amount_cents, acc: r.from_payroll ? 'busta' : r.account || undefined, to: r.to_account || undefined,
   cat: r.category || undefined, note: r.note, trip: r.trip, pct: r.my_pct, by: r.paid_by, rule: r.recurring_id, months: r.recover_months || 0,
-  emergency: !!r.emergency, closing: r.closing, settles: r.settles, at: r.created_at || '',
+  emergency: !!r.emergency, closing: r.closing, settles: r.settles, at: r.created_at || '', shop: r.shop || '',
 });
 export const toDb = m => ({
   id: m.id, day: m.day, type: m.type, amount_cents: m.amount, account: m.acc === 'busta' ? null : m.acc || null, to_account: m.to || null,
   from_payroll: m.acc === 'busta', category: m.cat || null, note: m.note || '', trip: m.trip || '', my_pct: m.pct ?? 100, paid_by: m.by || 'me',
-  recurring_id: m.rule || null, recover_months: m.months || null, emergency: !!m.emergency, closing: m.closing || null, settles: m.settles || null,
+  recurring_id: m.rule || null, recover_months: m.months || null, emergency: !!m.emergency, closing: m.closing || null, settles: m.settles || null, ...(app.pay ? { shop: m.shop || '' } : {}),
 });
 export const strip = ({ user_id, ...row }) => row;
 
@@ -65,11 +65,19 @@ const allMovements = async () => {
     if (page.length < 1000) return out;
   }
 };
+/** Pagamenti Apple Pay in attesa. Senza lo script 04 la tabella non c'è: l'app funziona lo stesso */
+const fetchPayments = async () => {
+  const { data, error } = await app.db.from('payments').select('*').order('created_at');
+  if (error && !['PGRST205', '42P01'].includes(error.code)) throw error;
+  if (error) return { pay: false, payKey: null, list: [] };
+  return { pay: true, payKey: (await need(app.db.from('pay_keys').select('created_at,last_at')))[0] || null, list: data };
+};
 export const fetchAll = async () => {
   await need(app.db.rpc('post_recurring', { p_today: today() }));   // registra le spese fisse scadute
-  const names = Object.keys(KEYS).filter(t => t !== 'movements');
-  const [movements, ...rest] = await Promise.all([allMovements(), ...names.map(t => need(app.db.from(t).select('*')))]);
-  app.rows = { movements, ...Object.fromEntries(names.map((t, i) => [t, rest[i]])) };
+  const names = Object.keys(KEYS).filter(t => !['movements', 'payments'].includes(t));
+  const [movements, { pay, payKey, list }, ...rest] = await Promise.all([allMovements(), fetchPayments(), ...names.map(t => need(app.db.from(t).select('*')))]);
+  Object.assign(app, { pay, payKey });
+  app.rows = { movements, payments: list, ...Object.fromEntries(names.map((t, i) => [t, rest[i]])) };
   derive();
 };
 

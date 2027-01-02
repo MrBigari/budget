@@ -1,13 +1,14 @@
 // Impostazioni: regole, spese fisse, categorie, conti.
-import { $, esc, eur, eur0, parse, thisMonth, firstOf, monthOf, monthName, lower, yearOf, longDate, nextDue, today, BAD_AMOUNT } from './util.js?v=5';
-import { icon, catIcon } from './icons.js?v=5';
-import { app, write, strip, FIXED, catName, accName } from './data.js?v=5';
-import { limit, tripQuota, withRole, names, closingOf, ruleLabel } from './calc.js?v=5';
-import { sheet, closeSheet, save, quick, redraw, toast, askAmount, field, moneyField, selectField, toggle, PRIMARY, sheetError } from './ui.js?v=5';
-import { openSetup } from './setup.js?v=5';
-import { exportExcel } from './excel.js?v=5';
-import { openLastClosing } from './closing.js?v=5';
-import { openCopy, copyLabel } from './backup.js?v=5';
+import { $, esc, eur, eur0, parse, thisMonth, firstOf, monthOf, monthName, lower, yearOf, longDate, nextDue, today, BAD_AMOUNT } from './util.js?v=6';
+import { icon, catIcon } from './icons.js?v=6';
+import { app, write, strip, FIXED, catName, accName } from './data.js?v=6';
+import { limit, tripQuota, withRole, names, closingOf, ruleLabel } from './calc.js?v=6';
+import { sheet, closeSheet, save, quick, redraw, toast, askAmount, field, moneyField, selectField, toggle, PRIMARY, sheetError } from './ui.js?v=6';
+import { openSetup } from './setup.js?v=6';
+import { exportExcel } from './excel.js?v=6';
+import { openLastClosing } from './closing.js?v=6';
+import { openCopy, copyLabel } from './backup.js?v=6';
+import { openPay, payLabel } from './payments.js?v=6';
 
 const item = (id, name, value = '') => `<button type="button" class="setting" data-set="${id}"><span>${name}</span><small>${value}</small>${icon('right', 18, 2.2)}</button>`;
 export const settings = () => {
@@ -16,7 +17,7 @@ export const settings = () => {
   return `<div class="top"><h1>Impostazioni</h1><button type="button" class="plain-icon" data-go="home" aria-label="Torna alla home">${icon('close', 26)}</button></div>
   <section class="pad settings"><h2>Le tue regole</h2>${item('limit', 'Limite stile di vita', limit(now) ? eur0(limit(now)) : 'Nessuno')}${item('target', `Da tenere su ${esc(daily)}`, eur0(S.target))}${item('quota', 'Quota viaggi', `${eur0(tripQuota(now))} al mese`)}${item('fund', 'Fondo emergenza', eur0(S.fund))}${item('goal', 'Obiettivo casa', S.goal ? eur0(S.goal) : 'Da impostare')}${item('keep', `Da lasciare su ${esc(main)}`, eur0(S.keep))}</section>
   <section class="pad"><h2>Liste</h2>${item('rules', 'Spese fisse', count || 'Nessuna')}${item('categories', 'Categorie', S.categories.filter(c => !c.hidden).length)}${item('accounts', 'Conti', S.accounts.filter(a => !a.hidden).length)}${item('setup', 'Saldi di partenza', longDate(S.from))}</section>
-  <section class="pad"><h2>Dati</h2>${last ? item('last-closing', `Chiusura di ${lower(now - 1)}`, 'Fatta') : ''}${item('copy', 'Copia di sicurezza', copyLabel())}${item('excel', 'Scarica Excel')}${item('logout', 'Esci')}</section>`;
+  <section class="pad"><h2>Dati</h2>${last ? item('last-closing', `Chiusura di ${lower(now - 1)}`, 'Fatta') : ''}${item('pay', 'Pagamenti Apple Pay', payLabel())}${item('copy', 'Copia di sicurezza', copyLabel())}${item('excel', 'Scarica Excel')}${item('logout', 'Esci')}</section>`;
 };
 
 // ----- Cifre che valgono da un mese in poi: limite e quota viaggi -----
@@ -120,7 +121,7 @@ const editAccount = (id, kind) => {
 };
 
 const OPEN = {
-  copy: openCopy,
+  copy: openCopy, pay: openPay,
   limit: openLimit, quota: openQuota, goal: openGoal, rules: openRules, categories: openCategories, accounts: openAccounts, setup: openSetup, excel: exportExcel, 'last-closing': openLastClosing,
   target: () => askAmount('Conto di tutti i giorni', `<p>Quanto vuoi avere su ${esc(names(withRole('liq')))} all'inizio di ogni mese.</p>`, 'Da tenere', app.S.target, setting('liquidity_target_cents', 'Aggiornato')),
   fund: () => askAmount('Fondo emergenza', `<p>Il valore pieno del fondo su ${esc(names(withRole('fund')))}. Se scende sotto, alla chiusura del mese l'app ti propone come ripristinarlo.</p>`, 'Valore pieno', app.S.fund, setting('fund_target_cents', 'Fondo aggiornato')),

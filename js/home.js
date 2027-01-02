@@ -1,10 +1,11 @@
 // Home: quanto resta da spendere, dove sono andati i soldi, ultime spese.
-import { eur0, eurDown, today, thisMonth, daysIn, lower, inMonth, capital, endOf } from './util.js?v=5';
-import { icon, catColor, COLORS } from './icons.js?v=5';
-import { app, shortName } from './data.js?v=5';
-import { life, lifeAhead, limit, ranking, isLife, isMonth, done, split, toClose } from './calc.js?v=5';
-import { monthPicker, recentRows } from './ui.js?v=5';
-import { copyDue } from './backup.js?v=5';
+import { eur0, eurDown, today, thisMonth, monthOf, daysIn, lower, inMonth, capital, endOf } from './util.js?v=6';
+import { icon, catColor, COLORS } from './icons.js?v=6';
+import { app, shortName } from './data.js?v=6';
+import { life, lifeAhead, limit, ranking, isLife, isMonth, done, split, toClose } from './calc.js?v=6';
+import { monthPicker, recentRows } from './ui.js?v=6';
+import { copyDue } from './backup.js?v=6';
+import { waiting, waitingBox } from './payments.js?v=6';
 
 let view = 'life';     // 'life' = solo stile di vita, 'all' = tutte le spese
 export const setHomeView = v => (view = v);
@@ -52,15 +53,14 @@ const closeBanner = () => {
   if (k === null) return copyDue() ? copyBanner : '';
   const max = limit(k), left = max - life(k), known = max && life(k) > 0;
   const title = !known ? `${capital(lower(k))} è finito` : left >= 0 ? `${capital(lower(k))} è finito, ${eur0(left)} sotto il limite` : `${capital(lower(k))} è finito, ${eur0(-left)} oltre il limite`;
-  return `<section class="banner"><h2>${title}</h2><p>Ora tocca ai bonifici di fine mese.</p><button type="button" data-do="close-month">Chiudi ${lower(k)}</button></section>`;
+  return `<section class="banner"><h2>${title}</h2><p>${waiting().some(p => monthOf(p.day) === k) ? 'Prima conferma i pagamenti in attesa, poi fai i bonifici.' : 'Ora tocca ai bonifici di fine mese.'}</p><button type="button" data-do="close-month">Chiudi ${lower(k)}</button></section>`;
 };
 
 export const home = () => {
   const k = app.month, max = limit(k), spent = life(k), left = max - spent - lifeAhead(k), [title, sub] = headline(k, spent, max, left);
   const recent = app.S.moves.filter(m => done(m) && m.acc !== 'storico' && m.type !== 'val' && !(m.acc === 'busta' && m.day <= app.S.from));
   return `<div class="top">${monthPicker('home-month')}<button type="button" class="plain-icon" data-go="settings" aria-label="Impostazioni">${icon('settings', 24, 1.9)}</button></div>
-  ${closeBanner()}
-  <section class="pad"><h1 class="headline">${title}</h1>${sub ? `<p class="lead">${sub}</p>` : ''}${breakdown(k, spent, max)}</section>
+${closeBanner()}${k === thisMonth() ? waitingBox() : ''}  <section class="pad"><h1 class="headline">${title}</h1>${sub ? `<p class="lead">${sub}</p>` : ''}${breakdown(k, spent, max)}</section>
   <section class="pad"><div class="title-row"><h2>Ultime spese</h2>${recent.length ? '<button type="button" class="link" data-go="moves">Vedi tutte</button>' : ''}</div>
   ${recentRows(recent, 4) || '<p class="empty">Ancora niente. Tocca + per segnare la prima spesa.</p>'}</section>`;
 };

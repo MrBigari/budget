@@ -12,6 +12,7 @@ App personale per le spese. È una pagina statica (GitHub Pages) che legge e scr
 | `js/util.js`, `js/icons.js`, `js/ui.js` | date e importi, icone e colori, pezzi di interfaccia comuni |
 | `js/home.js`, `moves.js`, `accounts.js`, `analysis.js`, `settings.js`, `setup.js` | una schermata per file |
 | `js/entry.js`, `js/closing.js` | inserimento di un movimento, chiusura del mese |
+| `js/payments.js` | pagamenti Apple Pay da confermare e collegamento con l'iPhone |
 | `js/excel.js` | file Excel da scaricare |
 | `js/backup.js` | copia di sicurezza completa e ripristino |
 | `js/main.js` | accesso, passaggio tra le schermate, tocchi |

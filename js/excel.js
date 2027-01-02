@@ -1,8 +1,8 @@
 // Scarica un file Excel con movimenti, riepilogo mensile e saldi.
-import { today, monthName, yearOf, thisMonth } from './util.js?v=5';
-import { app, accName, catName, macro, ofKind } from './data.js?v=5';
-import { mine, done, live, newestFirst, firstMonth, total, balance, credit, wealth, split } from './calc.js?v=5';
-import { toast } from './ui.js?v=5';
+import { today, monthName, yearOf, thisMonth } from './util.js?v=6';
+import { app, accName, catName, macro, ofKind } from './data.js?v=6';
+import { mine, done, live, newestFirst, firstMonth, total, balance, credit, wealth, split } from './calc.js?v=6';
+import { toast } from './ui.js?v=6';
 
 const library = () => window.XLSX ? Promise.resolve() : new Promise((ok, no) => {
   const s = document.createElement('script');
