@@ -13,8 +13,9 @@ App personale per le spese. È una pagina statica (GitHub Pages) che legge e scr
 | `js/home.js`, `moves.js`, `accounts.js`, `analysis.js`, `settings.js`, `setup.js` | una schermata per file |
 | `js/entry.js`, `js/closing.js` | inserimento di un movimento, chiusura del mese |
 | `js/excel.js` | file Excel da scaricare |
+| `js/backup.js` | copia di sicurezza completa e ripristino |
 | `js/main.js` | accesso, passaggio tra le schermate, tocchi |
 
 Quando si modifica un file `.js` o `.css`, aumentare ovunque il numero `?v=`, così i telefoni non mescolano versioni vecchie e nuove.
 
-Gli script SQL e il file Excel contengono dati personali: non vanno caricati qui.
+Gli script SQL, il file Excel e le copie di sicurezza contengono dati personali: non vanno caricati qui.

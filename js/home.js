@@ -1,9 +1,10 @@
 // Home: quanto resta da spendere, dove sono andati i soldi, ultime spese.
-import { eur0, eurDown, today, thisMonth, daysIn, lower, inMonth, capital, endOf } from './util.js?v=4';
-import { icon, catColor, COLORS } from './icons.js?v=4';
-import { app, shortName } from './data.js?v=4';
-import { life, lifeAhead, limit, ranking, isLife, isMonth, done, split, toClose } from './calc.js?v=4';
-import { monthPicker, recentRows } from './ui.js?v=4';
+import { eur0, eurDown, today, thisMonth, daysIn, lower, inMonth, capital, endOf } from './util.js?v=5';
+import { icon, catColor, COLORS } from './icons.js?v=5';
+import { app, shortName } from './data.js?v=5';
+import { life, lifeAhead, limit, ranking, isLife, isMonth, done, split, toClose } from './calc.js?v=5';
+import { monthPicker, recentRows } from './ui.js?v=5';
+import { copyDue } from './backup.js?v=5';
 
 let view = 'life';     // 'life' = solo stile di vita, 'all' = tutte le spese
 export const setHomeView = v => (view = v);
@@ -45,9 +46,10 @@ const breakdown = (k, spent, max) => {
   ${parts.length ? row(parts[0], 'first') : ''}${parts.length > 1 ? `<div class="legend">${parts.slice(1).map(x => row(x, 'item')).join('')}</div>` : ''}`;
 };
 
+const copyBanner = `<section class="banner calm"><h2>Metti al sicuro i dati</h2><p>Una volta al mese salva una copia di tutto.</p><div><button type="button" data-do="copy">Salva una copia</button><button type="button" data-do="copy-later">Non ora</button></div></section>`;
 const closeBanner = () => {
   const k = toClose();
-  if (k === null) return '';
+  if (k === null) return copyDue() ? copyBanner : '';
   const max = limit(k), left = max - life(k), known = max && life(k) > 0;
   const title = !known ? `${capital(lower(k))} è finito` : left >= 0 ? `${capital(lower(k))} è finito, ${eur0(left)} sotto il limite` : `${capital(lower(k))} è finito, ${eur0(-left)} oltre il limite`;
   return `<section class="banner"><h2>${title}</h2><p>Ora tocca ai bonifici di fine mese.</p><button type="button" data-do="close-month">Chiudi ${lower(k)}</button></section>`;

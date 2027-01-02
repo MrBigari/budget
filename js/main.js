@@ -1,18 +1,19 @@
 // Avvio: accesso, passaggio tra le schermate, tocchi.
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=4';
-import { $, esc, eur, signed, thisMonth, longDate, lower } from './util.js?v=4';
-import { icon } from './icons.js?v=4';
-import { app, connect, fetchAll, toDb, accName, shortName } from './data.js?v=4';
-import { onDraw, patch, refocus, sheet, closeSheet, save, toast, valueTitle, PRIMARY } from './ui.js?v=4';
-import { home, setHomeView } from './home.js?v=4';
-import { moves, wireMoves, filterBy } from './moves.js?v=4';
-import { accounts, toggleGroup, openAccount, openRefund, openTrips } from './accounts.js?v=4';
-import { analysis, setMode, pickMonth, moveBy, monthForCat } from './analysis.js?v=4';
-import { settings, settingsClick, switchRule, openGoal, openQuota } from './settings.js?v=4';
-import { setup, submitSetup, onSetup } from './setup.js?v=4';
-import { openEntry, entryClick, entryInput, entryChange, entrySubmit, entryClosed, entryOpen, onNewRule } from './entry.js?v=4';
-import { openClosing, closingClick, closingInput, closingSubmit, closingClosed, closingOpen } from './closing.js?v=4';
-import { toClose } from './calc.js?v=4';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=5';
+import { $, esc, eur, signed, thisMonth, longDate, lower } from './util.js?v=5';
+import { icon } from './icons.js?v=5';
+import { app, connect, fetchAll, toDb, accName, shortName } from './data.js?v=5';
+import { onDraw, patch, refocus, sheet, closeSheet, save, toast, valueTitle, PRIMARY } from './ui.js?v=5';
+import { home, setHomeView } from './home.js?v=5';
+import { moves, wireMoves, filterBy } from './moves.js?v=5';
+import { accounts, toggleGroup, openAccount, openRefund, openTrips } from './accounts.js?v=5';
+import { analysis, setMode, pickMonth, moveBy, monthForCat } from './analysis.js?v=5';
+import { settings, settingsClick, switchRule, openGoal, openQuota } from './settings.js?v=5';
+import { setup, submitSetup, onSetup } from './setup.js?v=5';
+import { openEntry, entryClick, entryInput, entryChange, entrySubmit, entryClosed, entryOpen, onNewRule } from './entry.js?v=5';
+import { openClosing, closingClick, closingInput, closingSubmit, closingClosed, closingOpen } from './closing.js?v=5';
+import { openCopy, copyLater, readCopyDate, onRestored } from './backup.js?v=5';
+import { toClose } from './calc.js?v=5';
 
 const SCREENS = { home, moves, accounts, analysis, settings, setup };
 let screen = 'home';
@@ -33,6 +34,7 @@ const draw = () => {
 onDraw(draw);
 const go = name => { screen = name; draw(); scrollTo(0, 0); };
 onSetup(() => go('setup'));
+onRestored(() => go('home'));
 
 // ----- Tocchi -----
 /** Una differenza segnata come spesa o entrata: si può dire che era solo un errore */
@@ -51,7 +53,7 @@ const openMovement = id => {
   const isValue = m.type === 'val';
   sheet(isValue ? valueTitle(m) : 'Rimborso', `<p>${isValue ? `${esc(accName(m.acc))}: ${signed(m.amount)}` : `${eur(Math.abs(m.amount))} ${m.amount > 0 ? 'ricevuti su' : 'pagati da'} ${esc(accName(m.acc))}`}, ${longDate(m.day)}.</p>${PRIMARY('Elimina')}`, () => save('Eliminato', [['del', 'movements', { id }]], [['put', 'movements', [toDb(m)]]]));
 };
-const DO = { add: () => openEntry(), 'close-month': () => { const k = toClose(); if (k !== null) openClosing(k); }, refund: openRefund, trips: openTrips, goal: openGoal, quota: openQuota };
+const DO = { add: () => openEntry(), 'close-month': () => { const k = toClose(); if (k !== null) openClosing(k); }, refund: openRefund, trips: openTrips, goal: openGoal, quota: openQuota, copy: openCopy, 'copy-later': copyLater };
 const showCategory = id => {
   const k = monthForCat(id), jumped = k !== app.month;
   app.month = k; filterBy(id); go('moves');
@@ -138,4 +140,4 @@ $('login-form').addEventListener('submit', async e => {
 
 if (!SUPABASE_URL.startsWith('https://') || !SUPABASE_KEY) { showLogin('Manca la configurazione: inserisci i valori nel file js/config.js.'); $('login-go').disabled = true; }
 else if (!window.supabase) { showLogin('Non riesco a caricare una parte dell\'app. Controlla la connessione e ricarica la pagina.'); $('login-go').disabled = true; }
-else connect().auth.onAuthStateChange((event, session) => setTimeout(() => { if (session?.user) enter(session.user.id); else if (app.uid || event === 'INITIAL_SESSION') showLogin(); }, 0));
+else connect().auth.onAuthStateChange((event, session) => setTimeout(() => { if (session?.user) { readCopyDate(session.user); enter(session.user.id); } else if (app.uid || event === 'INITIAL_SESSION') showLogin(); }, 0));

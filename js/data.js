@@ -1,13 +1,13 @@
 // Dati: copia locale delle tabelle di Supabase, sempre allineata al database.
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=4';
-import { today } from './util.js?v=4';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=5';
+import { today } from './util.js?v=5';
 
 /** Stato dell'app. rows = tabelle così come sono nel database, S = gli stessi dati pronti per i calcoli */
-export const app = { db: null, uid: null, rows: null, S: null, month: 0, busy: false };
+export const app = { db: null, uid: null, rows: null, S: null, month: 0, busy: false, copy: null };
 
 export const connect = () => (app.db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY));
 
-const KEYS = { movements: ['id'], recurring: ['id'], budgets: ['category', 'from_month'], accounts: ['id'], categories: ['id'], settings: ['user_id'], limits: ['from_month'], closings: ['month'] };
+export const KEYS = { movements: ['id'], recurring: ['id'], budgets: ['category', 'from_month'], accounts: ['id'], categories: ['id'], settings: ['user_id'], limits: ['from_month'], closings: ['month'] };
 const PER_USER = ['budgets', 'accounts', 'categories', 'limits', 'closings'];
 
 // ----- Movimenti: dal database ai calcoli e ritorno -----
@@ -73,7 +73,7 @@ export const fetchAll = async () => {
   derive();
 };
 
-// Un passo è ['put', tabella, righe] oppure ['del', tabella, chiave]. "put" si può ripetere senza creare doppioni.
+// Un passo è ['put', tabella, righe] oppure ['del', tabella, chiave], dove la chiave può essere un elenco. "put" si può ripetere senza creare doppioni.
 const run = async ([op, table, x]) => {
   const t = app.rows, same = (a, b) => KEYS[table].every(k => a[k] === b[k]);
   if (op === 'put') {
@@ -84,9 +84,9 @@ const run = async ([op, table, x]) => {
     }
   } else {
     let q = app.db.from(table).delete();
-    for (const k in x) q = q.eq(k, x[k]);
+    for (const k in x) q = Array.isArray(x[k]) ? q.in(k, x[k]) : q.eq(k, x[k]);
     await need(q);
-    t[table] = t[table].filter(o => !Object.keys(x).every(k => o[k] === x[k]));
+    t[table] = t[table].filter(o => !Object.keys(x).every(k => [x[k]].flat().includes(o[k])));
   }
 };
 const explain = e => {

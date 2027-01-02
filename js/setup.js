@@ -1,8 +1,8 @@
 // Saldi di partenza: la prima volta, e quando vanno corretti.
-import { $, esc, parse, toInput, MIN_DATE, MAX_DATE, monthOf, firstOf, BAD_AMOUNT } from './util.js?v=4';
-import { app, strip, ofKind } from './data.js?v=4';
-import { withRole, names } from './calc.js?v=4';
-import { save, field } from './ui.js?v=4';
+import { $, esc, parse, toInput, MIN_DATE, MAX_DATE, monthOf, firstOf, BAD_AMOUNT } from './util.js?v=5';
+import { app, strip, ofKind } from './data.js?v=5';
+import { withRole, names } from './calc.js?v=5';
+import { save, field } from './ui.js?v=5';
 
 let show = () => {};
 export const onSetup = f => (show = f);
@@ -17,7 +17,7 @@ export const setup = () => {
   <h2>Conti e contanti</h2>${pair(ofKind('conto').filter(own))}<h2>Investimenti</h2>${pair(ofKind('inv'))}
   ${isNew ? `<h2>Obiettivi</h2><div class="two">${cents('s-goal', 'Obiettivo casa', 0)}${cents('s-quota', 'Quota viaggi al mese', 0)}${cents('s-target', `Da tenere su ${names(withRole('liq'))}`, 0)}</div>` : ''}
   <h2>Viaggi</h2>${cents('s-trips', 'Già messi da parte per i viaggi', S.tripsStart)}<p class="note">${isNew ? `Se lo lasci vuoto uso i saldi di ${esc(names(withRole('travel')))}.` : 'La cifra che avevi da parte quel giorno.'}</p>
-  <p class="error" id="setup-error" role="alert"></p><button class="primary" id="setup-save">Salva</button>${isNew ? '' : '<button type="button" data-go="settings">Annulla</button>'}</form>`;
+  <p class="error" id="setup-error" role="alert"></p><button class="primary" id="setup-save">Salva</button>${isNew ? '' : '<button type="button" data-go="settings">Annulla</button>'}${isNew ? '<button type="button" data-do="copy">Ho una copia da ripristinare</button>' : ''}</form>`;
 };
 export const submitSetup = async done => {
   const isNew = first(), value = id => parse($(id).value || '0'), fail = (text, id) => { $('setup-error').textContent = text; $(id)?.focus(); };
